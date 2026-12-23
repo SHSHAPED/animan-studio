@@ -1,0 +1,4662 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070a12" />
+  <title>SHset — ویرایشگر و تایپ‌ستر مانگا</title>
+
+  <!-- کتابخانه‌های آفلاین داخلی (در زمان ساخت APK داخل برنامه قرار می‌گیرند) -->
+  <script src="libs/jszip.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';document.head.appendChild(s);"></script>
+  <script src="libs/pdf-lib.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';document.head.appendChild(s);"></script>
+
+  <style>
+    @font-face {
+      font-family: 'IRANSansBold';
+      src: local('IRANSans-Bold'),
+           local('IRANSans Bold'),
+           local('IRANSansWeb(FaNum)_Bold'),
+           local('IRANSansWeb_Bold'),
+           url('libs/IRANSansWeb_Bold.woff2') format('woff2'),
+           url('https://cdn.jsdelivr.net/npm/siftal@6.9.0/dist/fonts/IRANSans/5.5/woff2/IRANSansWeb_Bold.woff2') format('woff2'),
+           url('https://cdn.sqp.ir/Plugins/fonts/IRANSansWeb/IRANSansWeb_Bold.woff2') format('woff2');
+      font-weight: bold;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'A-Lamia';
+      src: local('A-Lamia'), local('ALamia'), local('A Lamia');
+      font-weight: bold;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #070a12;
+      --panel: #101524;
+      --panel-2: #171e31;
+      --border: #26314a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #4f46e5;
+      --primary-light: #818cf8;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --accent: #fde047;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'IRANSansBold', Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: var(--text);
+      background: var(--panel-2);
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.96); opacity: 0.9; }
+    button:disabled { opacity: 0.4; pointer-events: none; }
+
+    .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+    .btn-warning { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+    .btn-danger  { background: #7f1d1d; color: #fecaca; border: 1px solid #991b1b; }
+    .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid transparent; }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; border-radius: 9px; flex-shrink: 0; }
+
+    input[type="text"], input[type="number"], textarea, select {
+      background: #060911;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+      border-color: var(--primary-light);
+    }
+
+    /* هدر چسبان */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 15, 27, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+    }
+    .header-row {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #9333ea);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .main-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 8px 70px;
+    }
+
+    /* کارت‌های آمار */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .stat-label { font-size: 10px; color: var(--muted); }
+    .stat-val { font-size: 13px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+    /* گالری پروژه‌ها (شبیه آی‌بیس‌پینت) */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .projects-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 900px) {
+      .projects-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .project-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .project-card:active { transform: scale(0.98); }
+    .project-card:hover { border-color: var(--primary-light); }
+
+    .project-thumb {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #05070d;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .project-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .project-thumb-placeholder {
+      color: #475569;
+      font-size: 12px;
+      text-align: center;
+      padding: 12px;
+    }
+    .project-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(6, 9, 17, 0.85);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #e2e8f0;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+    .project-size-badge {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      background: rgba(79, 70, 229, 0.88);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      direction: ltr;
+    }
+    .project-info {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .project-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .project-actions {
+      display: flex;
+      gap: 4px;
+      justify-content: space-between;
+    }
+
+    /* حالت خالی */
+    .empty-box {
+      background: var(--panel);
+      border: 1px dashed #334155;
+      border-radius: 16px;
+      padding: 28px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .empty-box h3 { font-size: 15px; color: #fff; }
+    .empty-box p { font-size: 12px; color: var(--muted); max-width: 420px; }
+
+    /* پنل تاشو */
+    .panel-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* داخل پوشه: گرید صفحات */
+    .folder-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .pages-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 560px) {
+      .pages-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 820px) {
+      .pages-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .page-tile {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease;
+    }
+    .page-tile.selected-tile {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+    .page-tile-thumb {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #05070d;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .page-tile-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .page-num-pill {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(6, 9, 17, 0.88);
+      color: #a5b4fc;
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 8px;
+      border: 1px solid rgba(165, 180, 252, 0.3);
+      direction: ltr;
+    }
+    .page-status-pills {
+      position: absolute;
+      bottom: 5px;
+      right: 5px;
+      display: flex;
+      gap: 3px;
+    }
+    .mini-tag {
+      background: rgba(6, 9, 17, 0.86);
+      color: #fde047;
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .mini-tag.clean-tag { color: #34d399; }
+    .select-check-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(6, 9, 17, 0.85);
+      border: 2px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px;
+    }
+    .page-tile.selected-tile .select-check-badge {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+    .page-tile-footer {
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .page-out-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      font-family: monospace;
+      direction: ltr;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .page-orig-name {
+      font-size: 9px;
+      color: var(--muted);
+      font-family: monospace;
+      direction: ltr;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* نوار انتخاب گروهی پایین صفحه */
+    .selection-bar {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      max-width: 720px;
+      margin: 0 auto;
+      z-index: 35;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid #38bdf8;
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* ===================================================================== */
+    /* ویرایشگر تصویر تمام‌صفحه (بخش ویرایش / پاک‌کاری دم‌دستی) */
+    /* ===================================================================== */
+    .clean-editor-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #04060b;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .clean-top-bar {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .clean-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at center, #111827 0%, #04060b 100%);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .clean-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 12px 40px rgba(0,0,0,0.75);
+    }
+    .clean-stage canvas {
+      display: block;
+      pointer-events: none;
+    }
+    .eyedropper-loupe {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid #fde047;
+      border-radius: 99px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    }
+    .eyedropper-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+    }
+    .brush-cursor-ring {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 9;
+      box-sizing: border-box;
+      will-change: left, top, width, height;
+    }
+    .brush-size-preview-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 11;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .brush-size-preview-circle {
+      border-radius: 50%;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+    .brush-size-preview-label {
+      background: rgba(6, 9, 17, 0.88);
+      color: #fde047;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      direction: ltr;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+    }
+    .clean-bottom-bar {
+      background: #0f172a;
+      border-top: 1px solid var(--border);
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .clean-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tool-pill {
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .tool-pill.active {
+      background: #4f46e5;
+      color: #fff;
+      border-color: #818cf8;
+    }
+    .color-swatch-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      padding: 0;
+      border: 2px solid #475569;
+      flex-shrink: 0;
+    }
+    .color-swatch-btn.active {
+      border-color: #fde047;
+      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.45);
+      transform: scale(1.08);
+    }
+
+    /* ===================================================================== */
+    /* بخش تایپ (تایپ‌ستر) */
+    /* ===================================================================== */
+    .typeset-canvas-holder {
+      width: 100%;
+      background: #000;
+      border-radius: 10px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      text-align: center;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+    #typesetCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      font-size: 15px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .step-btn:active { background: #4f46e5; }
+
+    .toolbar-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #090d16;
+      padding: 6px 8px;
+      border-radius: 9px;
+      margin-bottom: 6px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+      font-size: 11px;
+    }
+    .toolbar-strip.highlight {
+      background: #131b31;
+      border-color: #4f46e5;
+    }
+
+    .bubble-item {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px;
+      margin-bottom: 8px;
+    }
+    .bubble-item.selected {
+      border-color: #6366f1;
+      background: #121a30;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+    }
+    .nudge-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      background: #060911;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 5px 7px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .nudge-btn {
+      padding: 5px 9px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .ctrl-card {
+      background: #060911;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--muted);
+      gap: 4px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      width: 100%;
+      accent-color: #6366f1;
+    }
+    .pill-toggle {
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+    }
+    .pill-toggle.active-amber {
+      background: #d97706;
+      color: #fff;
+      border-color: #fde047;
+    }
+    .pill-toggle.active-dark {
+      background: #000;
+      color: #fff;
+      border-color: #fff;
+    }
+
+    /* بخش تاشوی چرخش دو‌بعدی و سه‌بعدی */
+    .adv-rot-wrap {
+      margin-top: 6px;
+      background: #060911;
+      border: 1px solid #26314a;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .adv-rot-toggle {
+      width: 100%;
+      background: transparent;
+      color: #a5b4fc;
+      justify-content: space-between;
+      padding: 6px 8px;
+      font-size: 11px;
+      border-radius: 0;
+    }
+    .adv-rot-body {
+      padding: 6px 8px 8px;
+      border-top: 1px dashed #26314a;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .abcd-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #111827;
+      border: 1px solid #581c87;
+      padding: 2px 7px;
+      border-radius: 7px;
+    }
+    .abcd-box label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #d8b4fe;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    /* مودال‌ها و Action Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(0,0,0,0.6);
+    }
+    @media (min-width: 600px) {
+      .modal-sheet { border-radius: 20px; }
+    }
+    .modal-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: #0a0e1a;
+      flex-shrink: 0;
+    }
+
+    .dual-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .big-choice-btn {
+      padding: 16px 10px;
+      border-radius: 14px;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .big-choice-btn small {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .preset-btn {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      background: #090d16;
+      text-align: right;
+    }
+    .preset-btn.active {
+      border-color: #818cf8;
+      background: rgba(79, 70, 229, 0.2);
+    }
+
+    .font-slot-btn {
+      position: relative;
+      overflow: hidden;
+      padding: 10px;
+      border-radius: 10px;
+      background: #171e31;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .font-slot-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .font-status-pill {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    .font-status-pill.ok {
+      background: #065f46;
+      color: #6ee7b7;
+    }
+
+    /* نوار پیشرفت */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #060911;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #a855f7);
+      width: 0%;
+      transition: width 0.15s ease;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 14px;
+      left: 12px;
+      right: 12px;
+      z-index: 120;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .toast-msg {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast-msg.ok { background: #065f46; border-color: #10b981; color: #ecfdf5; }
+    .toast-msg.err { background: #7f1d1d; border-color: #ef4444; color: #fef2f2; }
+    .toast-msg.warn { background: #78350f; border-color: #f59e0b; color: #fffbeb; }
+
+    /* ورودی‌های مخفی */
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- ورودی‌های مخفی فایل -->
+  <input id="inpNewProjectImages" type="file" accept="image/*" multiple class="hidden-input" />
+  <input id="inpNewProjectZip" type="file" multiple class="hidden-input" />
+  <input id="inpAddFolderImages" type="file" accept="image/*" multiple class="hidden-input" />
+  <input id="inpAddFolderZip" type="file" multiple class="hidden-input" />
+  <input id="inpReplacePage" type="file" accept="image/*" class="hidden-input" />
+
+  <!-- =================================================================== -->
+  <!-- صفحه ۱: گالری پروژه‌ها (خانه) -->
+  <!-- =================================================================== -->
+  <div id="screenHome">
+    <header class="app-header">
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-logo" style="font-size:13px; font-weight:900; letter-spacing:0.5px;">SH</div>
+          <div>
+            <div class="brand-title" dir="ltr" style="text-align:right;">SHset</div>
+            <div class="brand-sub">گالری پروژه‌های لایه‌باز مانگا</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btnOpenFontsGlobal" class="btn-secondary btn-sm">🔤 فونت‌ها</button>
+          <button id="btnNewProjectModal" class="btn-primary btn-sm">+ پروژه جدید</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-label">پروژه‌ها</div>
+          <div id="homeStatProjects" class="stat-val">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">کل صفحات</div>
+          <div id="homeStatPages" class="stat-val">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">حجم اشغالی</div>
+          <div id="homeStatSize" class="stat-val" dir="ltr">0 MB</div>
+        </div>
+      </div>
+
+      <div id="homeEmptyState" class="empty-box hidden">
+        <div style="font-size:36px;">📚</div>
+        <h3>هنوز پروژه‌ای نساخته‌ای!</h3>
+        <p>فصل مانگا (عکس‌ها یا فایل ZIP/CBZ) را یکجا وارد کن تا به‌صورت لایه‌باز و دائمی در حافظه بماند و هر وقت خواستی کلین، تایپ و خروجی بگیری.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+          <button id="btnEmptyNewImages" class="btn-primary">📂 انتخاب از گالری</button>
+          <button id="btnEmptyNewZip" class="btn-success">📁 حافظه داخلی (چند عکس / ZIP)</button>
+        </div>
+      </div>
+
+      <div id="projectsGrid" class="projects-grid"></div>
+    </main>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- صفحه ۲: داخل پوشه / پروژه -->
+  <!-- =================================================================== -->
+  <div id="screenFolder" class="hidden">
+    <header class="app-header">
+      <div class="header-row">
+        <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
+          <button id="btnBackToHome" class="btn-secondary btn-sm">← پروژه‌ها</button>
+          <div style="min-width:0; flex:1;">
+            <div id="folderTitleDisplay" class="brand-title" style="cursor:pointer;" title="برای تغییر نام بزنید">پروژه</div>
+            <div id="folderMetaDisplay" class="brand-sub">0 صفحه • 0 MB</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button id="btnToggleCoordsBox" class="btn-primary btn-sm">📋 ترجمه و مختصات</button>
+          <button id="btnOpenFolderExport" class="btn-success btn-sm">📥 خروجی و ذخیره</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- پنل افزودن ترجمه و مختصات مخصوص همین پوشه -->
+      <section id="folderCoordsBox" class="panel-box hidden" style="border-color:#6366f1;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:12px; color:#a5b4fc;">📋 ترجمه و مختصات این پوشه</strong>
+          <div style="display:flex; gap:4px;">
+            <button id="btnCopyProjectCoords" class="btn-secondary btn-sm">📤 کپی کد فعلی</button>
+            <button id="btnClearProjectBubbles" class="btn-danger btn-sm">پاک کردن حباب‌ها</button>
+          </div>
+        </div>
+        <textarea id="txtProjectCoords" rows="4" dir="ltr" style="width:100%; font-family:monospace; color:#34d399; margin-bottom:6px;" placeholder="کد ترجمه و مختصات فصل را اینجا جای‌گذاری کن تا خودکار روی عکس‌های این پوشه بنشیند..."></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div style="display:flex; gap:6px;">
+            <button id="btnApplyProjectCoords" class="btn-success btn-sm">✅ اعمال روی صفحات</button>
+            <button id="btnCloseCoordsBox" class="btn-secondary btn-sm">بستن</button>
+          </div>
+          <span id="lblCoordsStatus" style="font-size:11px; color:#fde047;"></span>
+        </div>
+      </section>
+
+      <!-- نوار ابزار داخل پوشه -->
+      <div class="folder-toolbar">
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button id="btnFolderAddImages" class="btn-secondary btn-sm">+ گالری</button>
+          <button id="btnFolderAddZip" class="btn-secondary btn-sm">+ حافظه داخلی / ZIP</button>
+          <button id="btnToggleNamingBox" class="btn-secondary btn-sm">🏷️ نام‌گذاری خروجی</button>
+          <button id="btnToggleSelectMode" class="btn-secondary btn-sm">☑️ انتخاب چندتایی</button>
+        </div>
+        <button id="btnFolderFontsShortcut" class="btn-secondary btn-sm">🔤 فونت‌ها</button>
+      </div>
+
+      <!-- پنل تنظیمات نام‌گذاری خودکار فایل‌های خروجی این پوشه -->
+      <section id="folderNamingBox" class="panel-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:12px; color:#a5b4fc;">🏷️ الگوی نام‌گذاری خودکار صفحات در خروجی</strong>
+          <span id="lblNamingSample" dir="ltr" style="font-family:monospace; font-size:11px; background:#1e293b; color:#38bdf8; padding:2px 8px; border-radius:7px;">001.jpg</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+          <input id="inpNamingPrefix" type="text" dir="ltr" placeholder="پیشوند (مثلاً Ch01_)" />
+          <input id="inpNamingSuffix" type="text" dir="ltr" placeholder="پسوند (مثلاً _fa)" />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:11px; color:#94a3b8;">تعداد ارقام:</span>
+            <button type="button" class="btn-sm pad-opt-btn" data-pad="2">۲ رقمی</button>
+            <button type="button" class="btn-sm pad-opt-btn" data-pad="3">۳ رقمی</button>
+            <button type="button" class="btn-sm pad-opt-btn" data-pad="4">۴ رقمی</button>
+          </div>
+          <label style="display:flex; align-items:center; gap:5px; font-size:11px; cursor:pointer;">
+            <input id="chkStartZero" type="checkbox" />
+            <span>شروع شمارش از 000</span>
+          </label>
+        </div>
+      </section>
+
+      <div id="folderEmptyPages" class="empty-box hidden">
+        <div style="font-size:30px;">🖼️</div>
+        <h3>این پوشه هنوز عکسی ندارد</h3>
+        <p>عکس‌های مانگا یا فایل فشرده را وارد کن؛ ترتیب صفحات به‌طور خودکار از روی نام فایل‌ها تشخیص داده می‌شود.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button id="btnFolderEmptyImages" class="btn-primary">📂 افزودن از گالری</button>
+          <button id="btnFolderEmptyZip" class="btn-success">📁 حافظه داخلی (چند عکس / ZIP)</button>
+        </div>
+      </div>
+
+      <div id="pagesGrid" class="pages-grid"></div>
+    </main>
+
+    <!-- نوار شناور حالت انتخاب چندتایی -->
+    <div id="selectionBar" class="selection-bar hidden">
+      <div style="font-size:12px; font-weight:800; color:#38bdf8;" id="lblSelectedCount">0 صفحه انتخاب شد</div>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button id="btnSelectAllPages" class="btn-secondary btn-sm">همه</button>
+        <button id="btnExportSelectedPages" class="btn-success btn-sm">📥 خروجی انتخابی</button>
+        <button id="btnSplitSelectedToNew" class="btn-primary btn-sm">📁 انتقال به پوشه جدید</button>
+        <button id="btnDeleteSelectedPages" class="btn-danger btn-sm">حذف</button>
+        <button id="btnCancelSelectMode" class="btn-secondary btn-sm">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- صفحه ۳: فضای ویرایش تصویر تمام‌صفحه (پاک‌کاری دم‌دستی) -->
+  <!-- =================================================================== -->
+  <div id="screenCleanEditor" class="clean-editor-screen hidden">
+    <div class="clean-top-bar">
+      <div style="display:flex; align-items:center; gap:5px;">
+        <button id="btnCleanBack" class="btn-success btn-sm">✓ خروج</button>
+        <button id="btnCleanSwitchToType" class="btn-primary btn-sm">💬 تایپ</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:4px;">
+        <button id="btnCleanPrevPage" class="btn-secondary btn-sm">‹ قبلی</button>
+        <span id="lblCleanPageNum" style="font-size:11px; font-weight:800; color:#fde047; min-width:54px; text-align:center;">1 / 1</span>
+        <button id="btnCleanNextPage" class="btn-secondary btn-sm">بعدی ›</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:4px;">
+        <button id="btnCleanUndo" class="btn-secondary btn-sm" title="برگشت">↩️</button>
+        <button id="btnCleanRedo" class="btn-secondary btn-sm" title="جلو">↪️</button>
+        <button id="btnCleanToggleBubbles" class="btn-secondary btn-sm" title="نمایش یا مخفی کردن حباب‌ها">👁️</button>
+        <button id="btnCleanResetView" class="btn-secondary btn-sm" title="بازنشانی زوم">۱۰۰٪</button>
+      </div>
+    </div>
+
+    <div id="cleanViewport" class="clean-viewport">
+      <div id="eyedropperLoupe" class="eyedropper-loupe hidden">
+        <span id="eyedropperDot" class="eyedropper-dot"></span>
+        <span id="eyedropperHex" dir="ltr" style="font-family:monospace;">#FFFFFF</span>
+      </div>
+      <div id="brushCursorRing" class="brush-cursor-ring hidden"></div>
+      <div id="brushSizePreviewWrap" class="brush-size-preview-wrap hidden">
+        <div id="brushSizePreviewCircle" class="brush-size-preview-circle"></div>
+        <div id="brushSizePreviewLabel" class="brush-size-preview-label">24 px</div>
+      </div>
+      <div id="cleanStage" class="clean-stage">
+        <canvas id="cleanCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="clean-bottom-bar">
+      <div class="clean-tools-row">
+        <div style="display:flex; gap:5px;">
+          <button type="button" id="btnToolPen" class="tool-pill active">🖊️ قلم</button>
+          <button type="button" id="btnToolEraser" class="tool-pill">🧹 پاک‌کن</button>
+          <button type="button" id="btnToolEyedropper" class="tool-pill">💧 قطره‌چکان</button>
+          <button type="button" id="btnToolPan" class="tool-pill">✋ جابه‌جایی</button>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="color-swatch-btn active" data-color="#ffffff" style="background:#ffffff;" title="سفید خالص"></button>
+          <button type="button" class="color-swatch-btn" data-color="#000000" style="background:#000000;" title="سیاه مطلق"></button>
+          <button type="button" class="color-swatch-btn" data-color="#808080" style="background:#808080;" title="خاکستری"></button>
+          <button type="button" id="btnPickedSwatch" class="color-swatch-btn hidden" data-color="#e5e7eb" style="background:#e5e7eb;" title="رنگ قطره‌چکان"></button>
+          <button type="button" id="btnCleanClearStrokes" class="btn-danger btn-sm" title="پاک کردن تمام خطوط این صفحه">🗑️</button>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:11px; color:#cbd5e1; white-space:nowrap;">اندازه قلم:</span>
+        <button type="button" id="btnBrushMinus" class="step-btn">−</button>
+        <input type="range" id="rngBrushSize" min="2" max="250" step="2" value="24" style="flex:1; accent-color:#34d399;" />
+        <button type="button" id="btnBrushPlus" class="step-btn">+</button>
+        <strong id="lblBrushSize" style="font-size:12px; color:#34d399; min-width:30px; text-align:center;">24</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- صفحه ۴: فضای تایپ (تایپ‌ستر کامل) -->
+  <!-- =================================================================== -->
+  <div id="screenTypeset" class="hidden">
+    <header class="app-header">
+      <div class="header-row">
+        <div style="display:flex; align-items:center; gap:5px;">
+          <button id="btnTypeBack" class="btn-secondary btn-sm">← پوشه</button>
+          <button id="btnTypeSwitchToClean" class="btn-warning btn-sm">🖌️ ویرایش</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <button id="btnTypePrevPage" class="btn-secondary btn-sm">‹ قبلی</button>
+          <span id="lblTypePageNum" style="font-size:11px; font-weight:800; color:#fde047; min-width:60px; text-align:center;">1 / 1</span>
+          <button id="btnTypeNextPage" class="btn-secondary btn-sm">بعدی ›</button>
+        </div>
+        <button id="btnTypeDownloadSingle" class="btn-success btn-sm">📥 دانلود تکی</button>
+      </div>
+    </header>
+
+    <main class="main-wrap" style="padding-top:6px;">
+      <!-- نوار زوم و لمس -->
+      <div class="toolbar-strip">
+        <div style="display:flex; align-items:center; gap:4px;">
+          <span>🔍 بزرگنمایی:</span>
+          <button type="button" id="btnTypeZoomOut" class="step-btn">−</button>
+          <strong id="lblTypeZoom" style="min-width:38px; text-align:center; color:#38bdf8;">100%</strong>
+          <button type="button" id="btnTypeZoomIn" class="step-btn">+</button>
+          <button type="button" id="btnTypeZoomReset" class="btn-secondary btn-sm" style="padding:3px 7px; font-size:10px;">۱۰۰٪</button>
+        </div>
+        <label style="display:flex; align-items:center; gap:4px; cursor:pointer; color:#fde047;">
+          <input type="checkbox" id="chkTouchDrag" checked />
+          <span>کشیدن حباب با ۱ انگشت</span>
+        </label>
+      </div>
+
+      <!-- تغییر اندازه کل متن‌های صفحه -->
+      <div class="toolbar-strip highlight">
+        <span style="font-weight:800; color:#fde047;">🔠 اندازه کل متن‌های صفحه:</span>
+        <div style="display:flex; align-items:center; gap:5px; flex:1; max-width:250px;">
+          <button type="button" id="btnPageFontMinus" class="step-btn">−</button>
+          <input type="range" id="rngPageFont" min="8" max="220" step="2" value="24" style="flex:1; accent-color:#fde047;" />
+          <button type="button" id="btnPageFontPlus" class="step-btn">+</button>
+          <strong id="lblPageFont" style="min-width:28px; text-align:center; color:#34d399;">24</strong>
+        </div>
+      </div>
+
+      <!-- بوم تایپ‌ستر -->
+      <div id="typesetCanvasHolder" class="typeset-canvas-holder" style="margin-bottom:8px;">
+        <canvas id="typesetCanvas"></canvas>
+      </div>
+
+      <!-- لیست و تنظیمات حباب‌ها -->
+      <div class="panel-box" style="padding:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong id="lblBubblesHeader" style="font-size:12px; color:#a5b4fc;">حباب‌های صفحه</strong>
+          <button id="btnAddBubble" class="btn-primary btn-sm">+ حباب جدید</button>
+        </div>
+        <div id="bubblesContainer"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- مودال ۱: ساخت پروژه جدید -->
+  <!-- =================================================================== -->
+  <div id="modalNewProject" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong style="font-size:14px;">✨ ساخت پروژه (پوشه) جدید</strong>
+        <button type="button" class="btn-secondary btn-icon" data-close-modal="modalNewProject">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">نام پروژه / فصل:</label>
+          <input id="inpNewProjectName" type="text" style="width:100%;" placeholder="مثلاً: فصل ۱۲ مانگا" />
+        </div>
+        <div class="dual-choice-grid" style="margin-top:4px;">
+          <button id="btnCreateFromImages" type="button" class="btn-primary big-choice-btn">
+            <span>📂 انتخاب از گالری</span>
+            <small>انتخاب چندتایی از گالری</small>
+          </button>
+          <button id="btnCreateFromZip" type="button" class="btn-success big-choice-btn">
+            <span>📁 حافظه داخلی / ZIP</span>
+            <small>انتخاب چند عکس یا فایل ZIP/CBZ</small>
+          </button>
+        </div>
+        <button id="btnCreateEmptyProject" type="button" class="btn-secondary" style="width:100%;">ساخت پوشه خالی (عکس‌ها را بعداً اضافه می‌کنم)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- مودال ۲: منوی انتخاب عملیات روی هر صفحه (ویرایش یا تایپ) -->
+  <!-- =================================================================== -->
+  <div id="modalPageAction" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div style="min-width:0;">
+          <strong id="lblPageActTitle" style="font-size:14px; color:#fff;">صفحه 001</strong>
+          <div id="lblPageActSub" style="font-size:10px; color:#94a3b8; font-family:monospace;" dir="ltr">001.jpg</div>
+        </div>
+        <button type="button" class="btn-secondary btn-icon" data-close-modal="modalPageAction">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="dual-choice-grid">
+          <button id="btnActOpenClean" type="button" class="btn-warning big-choice-btn">
+            <span>🖌️ ویرایش</span>
+            <small>پاک‌کاری دم‌دستی + قطره‌چکان</small>
+          </button>
+          <button id="btnActOpenType" type="button" class="btn-primary big-choice-btn">
+            <span>💬 تایپ</span>
+            <small>حباب‌گذاری و تایپ‌ستر کامل</small>
+          </button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px;">
+          <button id="btnActDownloadSingle" type="button" class="btn-success btn-sm">📥 دانلود تکی این صفحه</button>
+          <button id="btnActReplace" type="button" class="btn-secondary btn-sm">🔄 جایگزینی عکس</button>
+          <button id="btnActMoveUp" type="button" class="btn-secondary btn-sm">⬆️ انتقال به قبل</button>
+          <button id="btnActMoveDown" type="button" class="btn-secondary btn-sm">⬇️ انتقال به بعد</button>
+          <button id="btnActSplitUp" type="button" class="btn-secondary btn-sm">✂️ جدا کردن از این به بالا</button>
+          <button id="btnActSplitDown" type="button" class="btn-secondary btn-sm">✂️ جدا کردن از این به پایین</button>
+        </div>
+
+        <div style="display:flex; gap:6px; align-items:center; background:#090d16; padding:7px; border-radius:10px; border:1px solid #26314a;">
+          <input id="inpActManualName" type="text" dir="ltr" style="flex:1;" placeholder="نام دستی خروجی (بدون پسوند)" />
+          <button id="btnActSaveManualName" type="button" class="btn-primary btn-sm">ثبت نام</button>
+        </div>
+
+        <button id="btnActDeletePage" type="button" class="btn-danger" style="width:100%;">🗑️ حذف این صفحه از پوشه</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- مودال ۳: مدیریت دائمی فونت‌ها (مشترک برای همه پروژه‌ها) -->
+  <!-- =================================================================== -->
+  <div id="modalFonts" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong style="font-size:14px;">🔤 فونت‌های دائمی برنامه (مشترک در همه پوشه‌ها)</strong>
+        <button type="button" class="btn-secondary btn-icon" data-close-modal="modalFonts">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:11px; color:#94a3b8;">فونت‌های TTF، OTF، WOFF یا ZIP را یک‌بار انتخاب کن تا برای همیشه در حافظه ذخیره بمانند.</p>
+
+        <label class="font-slot-btn">
+          <span>🅰️ ایران‌سانس بولد (دیالوگ پیش‌فرض)</span>
+          <span id="badge_IRANSansBold" class="font-status-pill ok">پیش‌فرض فعال</span>
+          <input type="file" data-font-slot="IRANSansBold" />
+        </label>
+
+        <label class="font-slot-btn">
+          <span>✨ فونت لامیا (افکت)</span>
+          <span id="badge_A-Lamia" class="font-status-pill">آپلود نشده</span>
+          <input type="file" data-font-slot="A-Lamia" />
+        </label>
+
+        <label class="font-slot-btn">
+          <span>🔤 فونت اختصاصی a</span>
+          <span id="badge_CustomFontA" class="font-status-pill">آپلود نشده</span>
+          <input type="file" data-font-slot="CustomFontA" />
+        </label>
+
+        <label class="font-slot-btn">
+          <span>🔤 فونت اختصاصی b</span>
+          <span id="badge_CustomFontB" class="font-status-pill">آپلود نشده</span>
+          <input type="file" data-font-slot="CustomFontB" />
+        </label>
+
+        <label class="font-slot-btn">
+          <span>🔤 فونت اختصاصی c</span>
+          <span id="badge_CustomFontC" class="font-status-pill">آپلود نشده</span>
+          <input type="file" data-font-slot="CustomFontC" />
+        </label>
+
+        <label class="font-slot-btn">
+          <span>🔤 فونت اختصاصی d</span>
+          <span id="badge_CustomFontD" class="font-status-pill">آپلود نشده</span>
+          <input type="file" data-font-slot="CustomFontD" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- مودال ۴: خروجی و ذخیره پوشه (CBZ / ZIP / PDF / عکس‌های جدا) -->
+  <!-- =================================================================== -->
+  <div id="modalExport" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <strong id="lblExpTitle" style="font-size:14px;">📥 خروجی و ذخیره نهایی</strong>
+          <div id="lblExpStats" style="font-size:10px; color:#94a3b8;">0 صفحه</div>
+        </div>
+        <button id="btnCloseExportModal" type="button" class="btn-secondary btn-icon">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">نام فایل خروجی (بدون پسوند):</label>
+          <input id="inpExpFilename" type="text" style="width:100%;" />
+        </div>
+
+        <!-- محدوده صفحات -->
+        <div style="background:#090d16; border:1px solid #26314a; border-radius:11px; padding:9px;">
+          <div style="font-size:11px; color:#a5b4fc; font-weight:800; margin-bottom:6px;">محدوده صفحات برای ذخیره:</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+            <label style="font-size:11px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="radio" name="expScope" value="all" checked />
+              <span>کل پوشه</span>
+            </label>
+            <label style="font-size:11px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="radio" name="expScope" value="range" />
+              <span>بازه مشخص (بخشی از پوشه)</span>
+            </label>
+            <label id="lblScopeSelectedWrap" class="hidden" style="font-size:11px; display:flex; align-items:center; gap:4px; cursor:pointer; color:#38bdf8;">
+              <input type="radio" name="expScope" value="selected" />
+              <span id="lblScopeSelectedText">صفحات انتخابی</span>
+            </label>
+          </div>
+          <div id="expRangeBox" class="hidden" style="display:flex; gap:6px; align-items:center;">
+            <span style="font-size:11px;">از صفحه:</span>
+            <input id="inpExpRangeStart" type="number" min="1" value="1" style="width:70px; text-align:center;" />
+            <span style="font-size:11px;">تا صفحه:</span>
+            <input id="inpExpRangeEnd" type="number" min="1" value="1" style="width:70px; text-align:center;" />
+          </div>
+        </div>
+
+        <!-- فشرده‌سازی اختیاری -->
+        <div style="background:#090d16; border:1px solid #26314a; border-radius:11px; padding:9px;">
+          <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+            <span style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800;">
+              <input id="chkExpCompress" type="checkbox" style="width:16px; height:16px;" />
+              <span>فشرده‌سازی تصاویر (کاهش حجم)</span>
+            </span>
+            <span id="lblExpCompHint" style="font-size:10px; color:#94a3b8;">کیفیت اصلی</span>
+          </label>
+
+          <div id="expCompressOptions" class="hidden" style="margin-top:8px; padding-top:8px; border-top:1px dashed #26314a; display:flex; flex-direction:column; gap:8px;">
+            <div class="preset-grid">
+              <button type="button" class="preset-btn" data-preset="high">
+                <strong style="font-size:11px;">کیفیت بالا</strong>
+                <small style="font-size:9px; color:#94a3b8;">عرض 1600 • 82%</small>
+              </button>
+              <button type="button" class="preset-btn active" data-preset="balanced">
+                <strong style="font-size:11px;">متعادل (پیشنهادی)</strong>
+                <small style="font-size:9px; color:#94a3b8;">عرض 1280 • 65%</small>
+              </button>
+              <button type="button" class="preset-btn" data-preset="compact">
+                <strong style="font-size:11px;">فشرده</strong>
+                <small style="font-size:9px; color:#94a3b8;">عرض 1000 • 48%</small>
+              </button>
+              <button type="button" class="preset-btn" data-preset="ultra">
+                <strong style="font-size:11px;">فوق‌فشرده (سیاه‌وسفید)</strong>
+                <small style="font-size:9px; color:#94a3b8;">عرض 820 • 36%</small>
+              </button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:5px; font-size:11px;">
+              <div style="display:flex; justify-content:space-between;">
+                <span>کیفیت دستی:</span>
+                <strong id="lblExpQuality" dir="ltr">65%</strong>
+              </div>
+              <input id="rngExpQuality" type="range" min="20" max="95" value="65" style="width:100%; accent-color:#6366f1;" />
+              <div style="display:flex; justify-content:space-between;">
+                <span>حداکثر عرض:</span>
+                <strong id="lblExpWidth" dir="ltr">1280px</strong>
+              </div>
+              <input id="rngExpWidth" type="range" min="600" max="2400" step="40" value="1280" style="width:100%; accent-color:#6366f1;" />
+              <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:2px;">
+                <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+                  <input id="chkExpKeepWidth" type="checkbox" />
+                  <span>حفظ عرض اصلی</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+                  <input id="chkExpGrayscale" type="checkbox" />
+                  <span>سیاه‌وسفید کنتراست بالا</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- پیشرفت خروجی -->
+        <div id="expProgressBox" class="hidden" style="background:#090d16; border:1px solid #6366f1; border-radius:11px; padding:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+            <div style="min-width:0;">
+              <div id="lblExpProgStatus" style="font-size:12px; font-weight:800; color:#a5b4fc;">در حال پردازش...</div>
+              <div id="lblExpProgMeta" style="font-size:10px; color:#94a3b8;">0 از 0</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong id="lblExpProgPct" dir="ltr" style="color:#38bdf8;">0%</strong>
+              <button id="btnExpCancel" type="button" class="btn-danger btn-sm">لغو</button>
+            </div>
+          </div>
+          <div class="progress-track"><div id="barExpProg" class="progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div id="expButtonsFoot" class="modal-foot">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <button id="btnRunExportCbz" type="button" class="btn-primary">📦 ذخیره CBZ</button>
+          <button id="btnRunExportZip" type="button" class="btn-secondary">🗜️ ذخیره ZIP</button>
+          <button id="btnRunExportPdf" type="button" class="btn-warning">📄 ذخیره PDF</button>
+          <button id="btnRunExportImages" type="button" class="btn-success">🖼️ عکس‌های جداگانه</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- مودال ۵: تایید و تغییر نام (جایگزین confirm / prompt) -->
+  <!-- =================================================================== -->
+  <div id="modalDialog" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-width:400px;">
+      <div class="modal-head">
+        <strong id="lblDialogTitle" style="font-size:14px;">تایید</strong>
+        <button id="btnDialogClose" type="button" class="btn-secondary btn-icon">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="lblDialogMsg" style="font-size:12px; color:#cbd5e1;"></p>
+        <input id="inpDialogText" type="text" class="hidden" style="width:100%;" />
+      </div>
+      <div class="modal-foot" style="display:flex; gap:8px;">
+        <button id="btnDialogOk" type="button" class="btn-primary" style="flex:1;">تایید</button>
+        <button id="btnDialogCancel" type="button" class="btn-secondary" style="flex:1;">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- پوشش بارگذاری کلی -->
+  <div id="loadingOverlay" class="modal-backdrop hidden" style="align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#101524; border:1px solid #4f46e5; border-radius:16px; padding:18px 20px; width:100%; max-width:340px; text-align:center;">
+      <div id="lblLoadingTitle" style="font-size:13px; font-weight:800; color:#fff; margin-bottom:6px;">در حال آماده‌سازی...</div>
+      <div id="lblLoadingSub" style="font-size:11px; color:#94a3b8; margin-bottom:10px;">لطفاً کمی صبر کن</div>
+      <div class="progress-track"><div id="barLoading" class="progress-fill" style="width:35%;"></div></div>
+    </div>
+  </div>
+
+  <!-- ظرف اعلان‌ها -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // =========================================================================
+    // 1. ثابت‌ها و تنظیمات پایه
+    // =========================================================================
+    const DB_NAME = 'AnimanStudioDB';
+    const DB_VERSION = 1;
+    const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp']);
+
+    const FONT_SLOTS = {
+      'IRANSansBold': { label: 'ایران‌سانس بولد' },
+      'A-Lamia':      { label: 'لامیا' },
+      'CustomFontA':  { label: 'فونت a' },
+      'CustomFontB':  { label: 'فونت b' },
+      'CustomFontC':  { label: 'فونت c' },
+      'CustomFontD':  { label: 'فونت d' }
+    };
+
+    const COMPRESSION_PRESETS = {
+      high:     { maxWidth: 1600, quality: 82, grayscale: false },
+      balanced: { maxWidth: 1280, quality: 65, grayscale: false },
+      compact:  { maxWidth: 1000, quality: 48, grayscale: false },
+      ultra:    { maxWidth: 820,  quality: 36, grayscale: true }
+    };
+
+    const contrastLUT = new Uint8ClampedArray(256);
+    for (let i = 0; i < 256; i++) {
+      contrastLUT[i] = Math.max(0, Math.min(255, Math.round((i - 128) * 1.14 + 128)));
+    }
+
+    // وضعیت برنامه
+    const app = {
+      db: null,
+      projects: [],            // آرایه پروژه‌ها
+      activeProjectId: null,
+      activeProject: null,
+      activePages: [],         // صفحات پروژه فعال (با متادیتا، حباب‌ها، خطوط و thumbnail)
+      activePageIdx: 0,
+      actionPageId: null,
+      selectMode: false,
+      selectedPageIds: new Set(),
+
+      // کش تصویر کامل فقط برای صفحه باز فعلی (مدیریت رم موبایل)
+      currentLoadedPageId: null,
+      currentLoadedImg: null,
+      currentLoadedUrl: null,
+
+      // تایپ‌ستر
+      selectedBubbleId: null,
+      openRotDrawerBubbleIds: new Set(),
+      typesetZoom: 100,
+      allowSingleDrag: true,
+      draggingBubble: null,
+
+      // ویرایشگر تصویر تمام‌صفحه
+      cleanTool: 'pen',       // 'pen' | 'eraser' | 'eyedropper' | 'pan'
+      cleanColor: '#ffffff',
+      cleanSize: 24,
+      cleanShowBubbles: true,
+      cleanRedoStack: [],
+      cleanZoom: 1,
+      cleanTx: 0,
+      cleanTy: 0,
+      cleanPointers: new Map(),
+      cleanPinchStart: null,
+      cleanDrawingStroke: null,
+      cleanStrokeStartTime: 0,
+      cleanIsPanning: false,
+      cleanPanStart: null,
+      cleanEyedropping: false,
+
+      // خروجی
+      exporting: false,
+      exportCancel: false,
+      expPreset: 'balanced',
+      expCustomQuality: 65,
+      expCustomWidth: 1280,
+      expKeepWidth: false,
+      expGrayscale: false,
+
+      // عملیات موقت
+      pendingProjectName: ''
+    };
+
+    // بوم‌های کمکی قابل استفاده مجدد
+    let strokeLayerCanvas = null;
+    let text3dCanvas = null;
+    const sharedExportCanvas = document.createElement('canvas');
+
+    // =========================================================================
+    // 2. توابع کمکی عمومی
+    // =========================================================================
+    function uid(prefix = 'id') {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function sanitizePart(str) {
+      return String(str || '').replace(/[\\/:*?"<>|]/g, '').trim();
+    }
+
+    function splitFilename(fullPath) {
+      const nameOnly = String(fullPath || '').split('/').pop().split('\\').pop();
+      const dot = nameOnly.lastIndexOf('.');
+      if (dot <= 0) return { nameOnly, baseName: nameOnly, ext: 'jpg' };
+      let ext = nameOnly.slice(dot + 1).toLowerCase();
+      if (ext === 'jpeg') ext = 'jpg';
+      return { nameOnly, baseName: nameOnly.slice(0, dot), ext };
+    }
+
+    function isValidImagePath(path) {
+      if (!path) return false;
+      const parts = path.split('/');
+      for (const p of parts) {
+        if (!p) continue;
+        if (p === '__MACOSX' || p.startsWith('.')) return false;
+      }
+      const fn = parts[parts.length - 1];
+      if (!fn || fn.startsWith('.') || fn.toLowerCase() === 'thumbs.db') return false;
+      const dot = fn.lastIndexOf('.');
+      if (dot <= 0) return false;
+      return IMAGE_EXTS.has(fn.slice(dot + 1).toLowerCase());
+    }
+
+    function getMimeFromExt(ext) {
+      const e = String(ext || '').replace('.', '').toLowerCase();
+      if (e === 'png') return 'image/png';
+      if (e === 'webp') return 'image/webp';
+      return 'image/jpeg';
+    }
+
+    function extractPageNumber(baseName) {
+      const pDouble = baseName.match(/(?:^|[^a-zA-Z])(?:page|pg|p)[\s\-_.]*(\d+)\s*[-_&]\s*(?:(?:page|pg|p)[\s\-_.]*)?\d+/i);
+      if (pDouble) return parseInt(pDouble[1], 10);
+      const pSingle = baseName.match(/(?:^|[^a-zA-Z])(?:page|pg|p)[\s\-_.]*(\d+)/i);
+      if (pSingle) return parseInt(pSingle[1], 10);
+      if (/(?:^|[^a-zA-Z])(cover|front|title|credits?)(?:$|[^a-zA-Z])/i.test(baseName)) return 0;
+      const cleaned = baseName
+        .replace(/\[[^\]]*\]/g, ' ')
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/(?:^|[^a-zA-Z])(?:chapter|chap|ch|c|volume|vol|v)[\s\-_.]*\d+(?:\.\d+)?/gi, ' ');
+      const nums = cleaned.match(/\d+/g);
+      if (nums && nums.length > 0) return parseInt(nums[nums.length - 1], 10);
+      return 0;
+    }
+
+    function naturalSortRecords(arr) {
+      return [...arr].sort((a, b) => {
+        const na = extractPageNumber(splitFilename(a.name).baseName);
+        const nb = extractPageNumber(splitFilename(b.name).baseName);
+        if (na !== nb) return na - nb;
+        return a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' });
+      });
+    }
+
+    function yieldUI() {
+      return new Promise((r) => setTimeout(r, 0));
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const div = document.createElement('div');
+      div.className = 'toast-msg ' + (type === 'ok' ? 'ok' : type === 'err' ? 'err' : type === 'warn' ? 'warn' : '');
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => div.remove(), 260);
+      }, 2800);
+    }
+
+    function setLoading(show, title = '', sub = '', pct = 35) {
+      const el = document.getElementById('loadingOverlay');
+      el.classList.toggle('hidden', !show);
+      if (show) {
+        document.getElementById('lblLoadingTitle').textContent = title;
+        document.getElementById('lblLoadingSub').textContent = sub;
+        document.getElementById('barLoading').style.width = pct + '%';
+      }
+    }
+
+    // مودال تایید / ورودی متن
+    let dialogResolve = null;
+    function openDialog({ title, message, isPrompt = false, defaultValue = '', okText = 'تایید', okDanger = false }) {
+      return new Promise((resolve) => {
+        dialogResolve = resolve;
+        document.getElementById('lblDialogTitle').textContent = title;
+        document.getElementById('lblDialogMsg').textContent = message || '';
+        const inp = document.getElementById('inpDialogText');
+        inp.classList.toggle('hidden', !isPrompt);
+        inp.value = defaultValue;
+        const okBtn = document.getElementById('btnDialogOk');
+        okBtn.textContent = okText;
+        okBtn.className = okDanger ? 'btn-danger' : 'btn-primary';
+        okBtn.style.flex = '1';
+        document.getElementById('modalDialog').classList.remove('hidden');
+        if (isPrompt) {
+          setTimeout(() => { inp.focus(); inp.select(); }, 60);
+        }
+      });
+    }
+
+    function closeDialog(confirmed) {
+      document.getElementById('modalDialog').classList.add('hidden');
+      if (!dialogResolve) return;
+      const r = dialogResolve;
+      dialogResolve = null;
+      const inp = document.getElementById('inpDialogText');
+      if (!confirmed) r(null);
+      else if (!inp.classList.contains('hidden')) r(inp.value);
+      else r(true);
+    }
+
+    // =========================================================================
+    // 3. لایه پایگاه‌داده IndexedDB (ذخیره دائمی پروژه‌ها، تصاویر، لایه‌ها و فونت‌ها)
+    // =========================================================================
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('projects')) {
+            db.createObjectStore('projects', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('pages')) {
+            const pStore = db.createObjectStore('pages', { keyPath: 'id' });
+            pStore.createIndex('projectId', 'projectId', { unique: false });
+          }
+          if (!db.objectStoreNames.contains('fonts')) {
+            db.createObjectStore('fonts', { keyPath: 'fontFamily' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbOp(storeName, mode, fn) {
+      return new Promise((resolve, reject) => {
+        const tx = app.db.transaction(storeName, mode);
+        const store = tx.objectStore(storeName);
+        const req = fn(store);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetAllProjects() {
+      const list = await dbOp('projects', 'readonly', (s) => s.getAll());
+      return (list || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    }
+
+    async function dbPutProject(proj) {
+      proj.updatedAt = Date.now();
+      return dbOp('projects', 'readwrite', (s) => s.put(proj));
+    }
+
+    async function dbDeleteProject(projectId) {
+      const pages = await dbGetPagesByProject(projectId);
+      for (const p of pages) {
+        await dbOp('pages', 'readwrite', (s) => s.delete(p.id));
+      }
+      await dbOp('projects', 'readwrite', (s) => s.delete(projectId));
+    }
+
+    async function dbGetPagesByProject(projectId) {
+      return new Promise((resolve, reject) => {
+        const tx = app.db.transaction('pages', 'readonly');
+        const idx = tx.objectStore('pages').index('projectId');
+        const req = idx.getAll(projectId);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPutPage(page) {
+      return dbOp('pages', 'readwrite', (s) => s.put(page));
+    }
+
+    async function dbDeletePage(pageId) {
+      return dbOp('pages', 'readwrite', (s) => s.delete(pageId));
+    }
+
+    async function dbGetAllFonts() {
+      return dbOp('fonts', 'readonly', (s) => s.getAll());
+    }
+
+    async function dbPutFont(rec) {
+      return dbOp('fonts', 'readwrite', (s) => s.put(rec));
+    }
+
+    // ساخت پیش‌نمایش سبک (Thumbnail) برای سرعت بالای گالری و کمترین مصرف رم
+    async function createThumbnail(blob) {
+      const url = URL.createObjectURL(blob);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const i = new Image();
+          i.onload = () => resolve(i);
+          i.onerror = () => reject(new Error('تصویر نامعتبر'));
+          i.src = url;
+        });
+        const W = img.naturalWidth || 1080;
+        const H = img.naturalHeight || 1528;
+        const maxDim = 320;
+        const scale = Math.min(1, maxDim / Math.max(W, H));
+        const tw = Math.max(1, Math.round(W * scale));
+        const th = Math.max(1, Math.round(H * scale));
+        const c = document.createElement('canvas');
+        c.width = tw;
+        c.height = th;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, tw, th);
+        const thumbDataUrl = c.toDataURL('image/jpeg', 0.72);
+        c.width = 1; c.height = 1;
+        return { width: W, height: H, thumbDataUrl };
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // =========================================================================
+    // 4. سیستم فونت‌های دائمی (۶ جایگاه + پشتیبانی از ZIP)
+    // =========================================================================
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      const chunk = 8192;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    async function extractFontFromZip(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      const bytes = new Uint8Array(arrayBuffer);
+      for (let pos = 0; pos + 46 < bytes.length; pos++) {
+        if (bytes[pos] === 0x50 && bytes[pos+1] === 0x4b && bytes[pos+2] === 0x01 && bytes[pos+3] === 0x02) {
+          const compression = view.getUint16(pos + 10, true);
+          const compSize = view.getUint32(pos + 20, true);
+          const nameLen = view.getUint16(pos + 28, true);
+          const localOffset = view.getUint32(pos + 42, true);
+          const name = new TextDecoder().decode(bytes.slice(pos + 46, pos + 46 + nameLen)).toLowerCase();
+          if ((name.endsWith('.ttf') || name.endsWith('.otf') || name.endsWith('.woff') || name.endsWith('.woff2')) && compSize > 0) {
+            const lNameLen = view.getUint16(localOffset + 26, true);
+            const lExtraLen = view.getUint16(localOffset + 28, true);
+            const start = localOffset + 30 + lNameLen + lExtraLen;
+            const compData = bytes.slice(start, start + compSize);
+            if (compression === 0) return compData.slice().buffer;
+            if (compression === 8 && typeof DecompressionStream !== 'undefined') {
+              const ds = new DecompressionStream('deflate-raw');
+              const writer = ds.writable.getWriter();
+              writer.write(compData);
+              writer.close();
+              return await new Response(ds.readable).arrayBuffer();
+            }
+          }
+        }
+      }
+      throw new Error('فونتی داخل فایل زیپ پیدا نشد.');
+    }
+
+    async function applyFontBuffer(fontFamily, buffer, fileName, saveToDb = true) {
+      const b64 = arrayBufferToBase64(buffer);
+      const dataUrl = `data:font/ttf;base64,${b64}`;
+      let styleEl = document.getElementById('font-style-' + fontFamily);
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'font-style-' + fontFamily;
+        document.head.appendChild(styleEl);
+      }
+      styleEl.textContent = `
+        @font-face { font-family: '${fontFamily}'; src: url('${dataUrl}') format('truetype'); font-weight: normal; font-style: normal; }
+        @font-face { font-family: '${fontFamily}'; src: url('${dataUrl}') format('truetype'); font-weight: bold; font-style: normal; }
+      `;
+      try {
+        const f1 = new FontFace(fontFamily, buffer.slice(0), { weight: 'normal' });
+        const f2 = new FontFace(fontFamily, buffer.slice(0), { weight: 'bold' });
+        document.fonts.add(await f1.load());
+        document.fonts.add(await f2.load());
+      } catch (_) {}
+
+      const badge = document.getElementById('badge_' + fontFamily);
+      if (badge) {
+        badge.textContent = '✅ ' + (fileName || 'فعال');
+        badge.classList.add('ok');
+      }
+
+      if (saveToDb) {
+        await dbPutFont({
+          fontFamily,
+          buffer: buffer.slice(0),
+          fileName: fileName || fontFamily,
+          updatedAt: Date.now()
+        });
+      }
+    }
+
+    async function handleFontUpload(file, fontFamily) {
+      if (!file) return;
+      try {
+        let buf = await file.arrayBuffer();
+        const u8 = new Uint8Array(buf);
+        const isZip = file.name.toLowerCase().endsWith('.zip') || (u8.length > 4 && u8[0] === 0x50 && u8[1] === 0x4b);
+        if (isZip) buf = await extractFontFromZip(buf);
+        const cleanName = file.name.replace(/\.(ttf|otf|woff2?|zip)$/i, '');
+        await applyFontBuffer(fontFamily, buf, cleanName, true);
+        showToast(`فونت ${cleanName} برای همیشه ذخیره شد.`, 'ok');
+        if (!document.getElementById('screenTypeset').classList.contains('hidden')) {
+          drawTypesetCanvas(true);
+        }
+      } catch (e) {
+        showToast('خطا در خواندن فایل فونت.', 'err');
+      }
+    }
+
+    async function restoreAllFonts() {
+      try {
+        const list = await dbGetAllFonts();
+        for (const rec of list) {
+          if (rec && rec.fontFamily && rec.buffer && FONT_SLOTS[rec.fontFamily]) {
+            await applyFontBuffer(rec.fontFamily, rec.buffer, rec.fileName, false);
+          }
+        }
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 5. ساختار حباب‌ها و موتور رندر (با چرخش دو‌بعدی و سه‌بعدی واقعی)
+    // =========================================================================
+    function normalizeBubble(rawB, pId, idx) {
+      const cx = rawB.cx !== undefined ? Number(rawB.cx) : (rawB.x !== undefined ? Number(rawB.x) : 50);
+      const cy = rawB.cy !== undefined ? Number(rawB.cy) : (rawB.y !== undefined ? Number(rawB.y) : 50);
+      const rx = rawB.rx !== undefined ? Number(rawB.rx) : (rawB.w !== undefined ? Number(rawB.w) / 2 : 8.0);
+      const ry = rawB.ry !== undefined ? Number(rawB.ry) : (rawB.h !== undefined ? Number(rawB.h) / 2 : 5.0);
+      const fontSize = Math.max(8, Math.min(220, Number(rawB.fontSize || 24)));
+      const isSfx = Boolean(rawB.isSfx);
+      const customFont = ['a', 'b', 'c', 'd'].includes(String(rawB.customFont || '').toLowerCase())
+        ? String(rawB.customFont).toLowerCase()
+        : null;
+      const vertical = rawB.vertical !== undefined ? Boolean(rawB.vertical) : isSfx;
+      const shape = rawB.shape || (isSfx ? 'rect' : 'ellipse');
+      const borderRadius = rawB.borderRadius !== undefined ? Math.max(0, Math.min(100, Number(rawB.borderRadius))) : 25;
+      const dark = Boolean(rawB.dark || rawB.bg === '#231f20' || rawB.bg === '#000000');
+      const useStroke = Boolean(rawB.useStroke);
+      const strokeWidth = rawB.strokeWidth !== undefined ? Number(rawB.strokeWidth) : 6.0;
+      const rot2d = rawB.rot2d !== undefined ? ((Number(rawB.rot2d) % 360) + 360) % 360 : 0;
+      const rot3d = rawB.rot3d !== undefined ? ((Number(rawB.rot3d) % 360) + 360) % 360 : 0;
+      const rot3dAxis = rawB.rot3dAxis === 'x' ? 'x' : 'y';
+      const fa = rawB.fa !== undefined ? String(rawB.fa) : (rawB.text !== undefined ? String(rawB.text) : '');
+      const en = rawB.en !== undefined ? String(rawB.en) : `حباب ${idx + 1}`;
+
+      return {
+        id: rawB.id || uid('b'),
+        cx: Math.round(cx * 10) / 10,
+        cy: Math.round(cy * 10) / 10,
+        rx: Math.round(Math.max(0.5, Math.min(100, rx)) * 10) / 10,
+        ry: Math.round(Math.max(0.5, Math.min(100, ry)) * 10) / 10,
+        fontSize,
+        isSfx,
+        customFont,
+        vertical,
+        shape,
+        borderRadius,
+        dark,
+        useStroke,
+        strokeWidth: Math.round(strokeWidth * 10) / 10,
+        rot2d: Math.round(rot2d),
+        rot3d: Math.round(rot3d),
+        rot3dAxis,
+        en,
+        fa
+      };
+    }
+
+    function getBubbleFontFamily(b) {
+      if (b.customFont === 'a') return `'CustomFontA', 'IRANSansBold', Tahoma, sans-serif`;
+      if (b.customFont === 'b') return `'CustomFontB', 'IRANSansBold', Tahoma, sans-serif`;
+      if (b.customFont === 'c') return `'CustomFontC', 'IRANSansBold', Tahoma, sans-serif`;
+      if (b.customFont === 'd') return `'CustomFontD', 'IRANSansBold', Tahoma, sans-serif`;
+      if (b.isSfx) return `'A-Lamia', 'IRANSansBold', Tahoma, sans-serif`;
+      return `'IRANSansBold', Tahoma, Arial, sans-serif`;
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, radiusPercent) {
+      const pct = Math.max(0, Math.min(100, Number(radiusPercent) || 0));
+      const maxR = Math.min(w, h) / 2;
+      const r = maxR * (pct / 100);
+      ctx.beginPath();
+      if (r <= 0.1) {
+        ctx.rect(x, y, w, h);
+      } else {
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+    }
+
+    function wrapPersianLines(ctx, text, maxWidth, isEllipse) {
+      const rawParagraphs = String(text || '').split('\n').map(s => s.trim()).filter(Boolean);
+      if (rawParagraphs.length > 1) {
+        const lines = [];
+        rawParagraphs.forEach((para, idx) => {
+          const posRatio = rawParagraphs.length > 2
+            ? Math.abs((idx / (rawParagraphs.length - 1)) * 2 - 1)
+            : 0.35;
+          const lineMax = isEllipse ? maxWidth * (1.02 - posRatio * 0.18) : maxWidth;
+          if (ctx.measureText(para).width <= lineMax * 1.12) {
+            lines.push(para);
+          } else {
+            const words = para.split(/\s+/).filter(Boolean);
+            let cur = words[0] || '';
+            for (let i = 1; i < words.length; i++) {
+              const cand = cur + ' ' + words[i];
+              if (ctx.measureText(cand).width <= lineMax) cur = cand;
+              else { lines.push(cur); cur = words[i]; }
+            }
+            if (cur) lines.push(cur);
+          }
+        });
+        return lines;
+      }
+
+      const single = rawParagraphs[0] || '';
+      const words = single.split(/\s+/).filter(Boolean);
+      if (words.length <= 2 || ctx.measureText(single).width <= maxWidth * 0.82) {
+        return single ? [single] : [];
+      }
+      const lines = [];
+      let cur = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const allowedW = isEllipse ? (lines.length === 0 ? maxWidth * 0.76 : maxWidth * 0.98) : maxWidth;
+        const cand = cur + ' ' + words[i];
+        if (ctx.measureText(cand).width <= allowedW) cur = cand;
+        else { lines.push(cur); cur = words[i]; }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function renderStrokesLayer(targetCtx, page, W, H, scaleRatio) {
+      if (!page || !Array.isArray(page.strokes) || page.strokes.length === 0) return;
+      if (!strokeLayerCanvas) strokeLayerCanvas = document.createElement('canvas');
+      if (strokeLayerCanvas.width !== W || strokeLayerCanvas.height !== H) {
+        strokeLayerCanvas.width = W;
+        strokeLayerCanvas.height = H;
+      }
+      const sCtx = strokeLayerCanvas.getContext('2d');
+      sCtx.clearRect(0, 0, W, H);
+      sCtx.lineCap = 'round';
+      sCtx.lineJoin = 'round';
+
+      for (const st of page.strokes) {
+        if (!st || !Array.isArray(st.points) || st.points.length === 0) continue;
+        const lw = Math.max(1, (Number(st.size) || 20) * scaleRatio);
+        sCtx.save();
+        if (st.tool === 'eraser') {
+          sCtx.globalCompositeOperation = 'destination-out';
+          sCtx.strokeStyle = 'rgba(0,0,0,1)';
+          sCtx.fillStyle = 'rgba(0,0,0,1)';
+        } else {
+          sCtx.globalCompositeOperation = 'source-over';
+          sCtx.strokeStyle = st.color || '#ffffff';
+          sCtx.fillStyle = st.color || '#ffffff';
+        }
+        sCtx.lineWidth = lw;
+        if (st.points.length === 1) {
+          const px = (st.points[0].x / 100) * W;
+          const py = (st.points[0].y / 100) * H;
+          sCtx.beginPath();
+          sCtx.arc(px, py, lw / 2, 0, Math.PI * 2);
+          sCtx.fill();
+        } else {
+          sCtx.beginPath();
+          sCtx.moveTo((st.points[0].x / 100) * W, (st.points[0].y / 100) * H);
+          for (let i = 1; i < st.points.length; i++) {
+            sCtx.lineTo((st.points[i].x / 100) * W, (st.points[i].y / 100) * H);
+          }
+          sCtx.stroke();
+        }
+        sCtx.restore();
+      }
+      targetCtx.drawImage(strokeLayerCanvas, 0, 0, W, H);
+    }
+
+    // رندر متن با چرخش سه‌بعدی پرسپکتیو (0 تا 360 درجه روی محور Y یا X)
+    function drawTextWith3DPerspective(targetCtx, lines, lineHeight, fontStr, fillStyle, strokeStyle, strokeWidth, rot3dDeg, axis) {
+      if (lines.length === 0) return;
+      const pad = Math.ceil(strokeWidth * 2 + lineHeight * 0.6);
+      targetCtx.font = fontStr;
+      let maxW = 10;
+      for (const ln of lines) {
+        const w = targetCtx.measureText(ln).width;
+        if (w > maxW) maxW = w;
+      }
+      const tw = Math.min(2400, Math.ceil(maxW + pad * 2));
+      const th = Math.min(2400, Math.ceil(lines.length * lineHeight + pad * 2));
+
+      if (!text3dCanvas) text3dCanvas = document.createElement('canvas');
+      text3dCanvas.width = tw;
+      text3dCanvas.height = th;
+      const oCtx = text3dCanvas.getContext('2d');
+      oCtx.clearRect(0, 0, tw, th);
+      oCtx.font = fontStr;
+      oCtx.textAlign = 'center';
+      oCtx.textBaseline = 'middle';
+      oCtx.direction = 'rtl';
+
+      const totalH = lines.length * lineHeight;
+      const startY = th / 2 - totalH / 2 + lineHeight / 2;
+
+      if (strokeWidth > 0 && strokeStyle) {
+        oCtx.lineJoin = 'round';
+        oCtx.miterLimit = 2;
+        oCtx.lineWidth = strokeWidth;
+        oCtx.strokeStyle = strokeStyle;
+        lines.forEach((ln, i) => oCtx.strokeText(ln, tw / 2, startY + i * lineHeight));
+      }
+      oCtx.fillStyle = fillStyle;
+      lines.forEach((ln, i) => oCtx.fillText(ln, tw / 2, startY + i * lineHeight));
+
+      const rad = (rot3dDeg * Math.PI) / 180;
+      const cosA = Math.cos(rad);
+      const sinA = Math.sin(rad);
+      if (Math.abs(cosA) < 0.03) return;
+
+      const focal = Math.max(tw, th) * 2.1;
+      const step = 2;
+
+      if (axis === 'x') {
+        for (let sy = 0; sy < th; sy += step) {
+          const sh = Math.min(step, th - sy);
+          const y0 = sy - th / 2;
+          const y1 = (sy + sh) - th / 2;
+          const d0 = Math.max(focal * 0.25, focal + y0 * sinA);
+          const d1 = Math.max(focal * 0.25, focal + y1 * sinA);
+          const s0 = focal / d0;
+          const s1 = focal / d1;
+          const py0 = (y0 * cosA) * s0;
+          const py1 = (y1 * cosA) * s1;
+          const wMid = tw * ((s0 + s1) / 2);
+          const dy = Math.min(py0, py1);
+          const dh = Math.max(1.2, Math.abs(py1 - py0) + 0.6);
+          targetCtx.drawImage(text3dCanvas, 0, sy, tw, sh, -wMid / 2, dy, wMid, dh);
+        }
+      } else {
+        for (let sx = 0; sx < tw; sx += step) {
+          const sw = Math.min(step, tw - sx);
+          const x0 = sx - tw / 2;
+          const x1 = (sx + sw) - tw / 2;
+          const d0 = Math.max(focal * 0.25, focal + x0 * sinA);
+          const d1 = Math.max(focal * 0.25, focal + x1 * sinA);
+          const s0 = focal / d0;
+          const s1 = focal / d1;
+          const px0 = (x0 * cosA) * s0;
+          const px1 = (x1 * cosA) * s1;
+          const hMid = th * ((s0 + s1) / 2);
+          const dx = Math.min(px0, px1);
+          const dw = Math.max(1.2, Math.abs(px1 - px0) + 0.6);
+          targetCtx.drawImage(text3dCanvas, sx, 0, sw, th, dx, -hMid / 2, dw, hMid);
+        }
+      }
+    }
+
+    // رندر کامل یک صفحه (تصویر اصلی + پاک‌کن حباب‌ها + خطوط قلم + متن حباب‌ها)
+    function renderPageToCanvas(page, img, targetCanvas, opts = {}) {
+      const { highlightBubbleId = null, showBubbles = true } = opts;
+      const W = img ? img.naturalWidth : (page.width || 1080);
+      const H = img ? img.naturalHeight : (page.height || 1528);
+      if (targetCanvas.width !== W || targetCanvas.height !== H) {
+        targetCanvas.width = W;
+        targetCanvas.height = H;
+      }
+      const ctx = targetCanvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      if (img) {
+        ctx.drawImage(img, 0, 0, W, H);
+      } else {
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(20, 20, W - 40, H - 40);
+        ctx.fillStyle = '#64748b';
+        ctx.font = `bold 28px 'IRANSansBold', Tahoma, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.direction = 'rtl';
+        ctx.fillText('بدون تصویر (از منوی صفحه، عکس را جایگزین کن)', W / 2, H / 2);
+      }
+
+      const scaleRatio = W / 1080;
+      const bubbles = Array.isArray(page.bubbles) ? page.bubbles : [];
+
+      // لایه ۱: خطوط ویرایشگر تصویر (پاک‌کاری قلم — همیشه زیر تمام اجزای بخش تایپ)
+      renderStrokesLayer(ctx, page, W, H, scaleRatio);
+
+      // لایه ۲: پاک‌کن حباب‌ها
+      if (showBubbles) {
+        bubbles.forEach((b) => {
+          if (b.useStroke) return;
+          const cx = (b.cx / 100) * W;
+          const cy = (b.cy / 100) * H;
+          const rx = (b.rx / 100) * W;
+          const ry = (b.ry / 100) * H;
+          const rot2d = Number(b.rot2d) || 0;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          if (rot2d) ctx.rotate((rot2d * Math.PI) / 180);
+          ctx.fillStyle = b.dark ? '#000000' : '#ffffff';
+          if (b.shape === 'rect') {
+            drawRoundedRectPath(ctx, -rx, -ry, rx * 2, ry * 2, b.borderRadius ?? 25);
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+      }
+
+      // لایه ۳: متن حباب‌ها و کادر انتخاب
+      if (showBubbles) {
+        bubbles.forEach((b) => {
+          const cx = (b.cx / 100) * W;
+          const cy = (b.cy / 100) * H;
+          const rx = (b.rx / 100) * W;
+          const ry = (b.ry / 100) * H;
+          const rot2d = Number(b.rot2d) || 0;
+          const rot3d = Number(b.rot3d) || 0;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+
+          if (highlightBubbleId && b.id === highlightBubbleId) {
+            ctx.save();
+            if (rot2d) ctx.rotate((rot2d * Math.PI) / 180);
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = Math.max(2, Math.round(3 * scaleRatio));
+            ctx.setLineDash([Math.max(4, Math.round(8 * scaleRatio)), Math.max(3, Math.round(6 * scaleRatio))]);
+            if (b.shape === 'rect') {
+              drawRoundedRectPath(ctx, -rx, -ry, rx * 2, ry * 2, b.borderRadius ?? 25);
+              ctx.stroke();
+            } else {
+              ctx.beginPath();
+              ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+
+          const effFs = Math.max(8, Math.round((Number(b.fontSize) || 24) * scaleRatio));
+          const fontStr = `bold ${effFs}px ${getBubbleFontFamily(b)}`;
+          ctx.font = fontStr;
+          const maxTextW = (b.vertical ? ry : rx) * 1.78;
+          const lines = wrapPersianLines(ctx, b.fa, maxTextW, b.shape !== 'rect');
+          const lineHeight = effFs * 1.28;
+
+          const totalAngle = ((rot2d * Math.PI) / 180) + (b.vertical ? -Math.PI / 2 : 0);
+          if (totalAngle) ctx.rotate(totalAngle);
+
+          const fillColor = b.dark ? '#ffffff' : '#000000';
+          const strokeColor = b.dark ? '#000000' : '#ffffff';
+          const sw = b.useStroke ? Math.max(1, (Number(b.strokeWidth) || 6) * scaleRatio * 1.8) : 0;
+
+          if (rot3d % 360 !== 0) {
+            drawTextWith3DPerspective(ctx, lines, lineHeight, fontStr, fillColor, strokeColor, sw, rot3d, b.rot3dAxis || 'y');
+          } else {
+            ctx.fillStyle = fillColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.direction = 'rtl';
+            const totalH = lines.length * lineHeight;
+            const startY = -totalH / 2 + lineHeight / 2;
+
+            if (sw > 0) {
+              ctx.lineJoin = 'round';
+              ctx.miterLimit = 2;
+              ctx.lineWidth = sw;
+              ctx.strokeStyle = strokeColor;
+              lines.forEach((ln, i) => ctx.strokeText(ln, 0, startY + i * lineHeight));
+            }
+            lines.forEach((ln, i) => ctx.fillText(ln, 0, startY + i * lineHeight));
+          }
+          ctx.restore();
+        });
+      }
+    }
+
+    // بارگذاری ایمن تصویر کامل یک صفحه با آزادسازی حافظه صفحه قبلی
+    async function loadFullPageImage(page) {
+      if (!page) return null;
+      if (app.currentLoadedPageId === page.id && app.currentLoadedImg) {
+        return app.currentLoadedImg;
+      }
+      if (app.currentLoadedUrl) {
+        URL.revokeObjectURL(app.currentLoadedUrl);
+        app.currentLoadedUrl = null;
+      }
+      app.currentLoadedPageId = page.id;
+      app.currentLoadedImg = null;
+      if (!page.blob) return null;
+      const url = URL.createObjectURL(page.blob);
+      app.currentLoadedUrl = url;
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => reject(new Error('خطا در بارگذاری تصویر'));
+        i.src = url;
+      });
+      app.currentLoadedImg = img;
+      return img;
+    }
+
+    // =========================================================================
+    // 6. نام‌گذاری خروجی صفحات هر پروژه
+    // =========================================================================
+    function computePageOutputName(project, page, index, forceExt = null) {
+      const prefix = sanitizePart(project.prefix || '');
+      const suffix = sanitizePart(project.suffix || '');
+      const pad = Number(project.padLength) || 3;
+      const num = (project.startZero ? index : index + 1);
+      const autoStem = prefix + String(num).padStart(pad, '0') + suffix;
+      const stem = page.manualStem ? sanitizePart(page.manualStem) : autoStem;
+      const ext = (forceExt || page.ext || 'jpg').replace('.', '');
+      return `${stem}.${ext}`;
+    }
+
+    // =========================================================================
+    // 7. صفحه ۱: مدیریت و رندر گالری پروژه‌ها (خانه)
+    // =========================================================================
+    function showScreen(name) {
+      document.getElementById('screenHome').classList.toggle('hidden', name !== 'home');
+      document.getElementById('screenFolder').classList.toggle('hidden', name !== 'folder');
+      document.getElementById('screenCleanEditor').classList.toggle('hidden', name !== 'clean');
+      document.getElementById('screenTypeset').classList.toggle('hidden', name !== 'typeset');
+    }
+
+    async function renderHomeScreen() {
+      showScreen('home');
+      app.projects = await dbGetAllProjects();
+
+      let totalPages = 0;
+      let totalBytes = 0;
+      const projMetaMap = new Map();
+
+      for (const proj of app.projects) {
+        const pages = await dbGetPagesByProject(proj.id);
+        const order = Array.isArray(proj.pageOrder) ? proj.pageOrder : [];
+        pages.sort((a, b) => {
+          const ia = order.indexOf(a.id);
+          const ib = order.indexOf(b.id);
+          return (ia === -1 ? 999999 : ia) - (ib === -1 ? 999999 : ib);
+        });
+        const pBytes = pages.reduce((acc, p) => acc + (p.size || 0), 0);
+        totalPages += pages.length;
+        totalBytes += pBytes;
+        projMetaMap.set(proj.id, {
+          count: pages.length,
+          bytes: pBytes,
+          coverThumb: pages[0]?.thumbDataUrl || null
+        });
+      }
+
+      document.getElementById('homeStatProjects').textContent = app.projects.length;
+      document.getElementById('homeStatPages').textContent = totalPages;
+      document.getElementById('homeStatSize').textContent = formatBytes(totalBytes);
+
+      const emptyEl = document.getElementById('homeEmptyState');
+      const grid = document.getElementById('projectsGrid');
+      emptyEl.classList.toggle('hidden', app.projects.length > 0);
+      grid.innerHTML = '';
+
+      app.projects.forEach((proj) => {
+        const meta = projMetaMap.get(proj.id) || { count: 0, bytes: 0, coverThumb: null };
+        const card = document.createElement('div');
+        card.className = 'project-card';
+        card.innerHTML = `
+          <div class="project-thumb">
+            ${meta.coverThumb
+              ? `<img src="${meta.coverThumb}" alt="" loading="lazy" />`
+              : `<div class="project-thumb-placeholder">📁 پوشه خالی</div>`
+            }
+            <span class="project-badge">${meta.count} صفحه</span>
+            <span class="project-size-badge">${formatBytes(meta.bytes)}</span>
+          </div>
+          <div class="project-info">
+            <div class="project-name"></div>
+            <div class="project-actions">
+              <button type="button" class="btn-secondary btn-sm btn-proj-rename" title="تغییر نام">✏️</button>
+              <button type="button" class="btn-danger btn-sm btn-proj-del" title="حذف پوشه و آزادسازی حافظه">🗑️ حذف</button>
+            </div>
+          </div>
+        `;
+        card.querySelector('.project-name').textContent = proj.name;
+
+        card.addEventListener('click', () => openProject(proj.id));
+        card.querySelector('.btn-proj-rename').addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const newName = await openDialog({
+            title: 'تغییر نام پروژه',
+            message: 'نام جدید این پوشه را بنویس:',
+            isPrompt: true,
+            defaultValue: proj.name
+          });
+          if (newName && newName.trim()) {
+            proj.name = newName.trim();
+            await dbPutProject(proj);
+            renderHomeScreen();
+          }
+        });
+        card.querySelector('.btn-proj-del').addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const ok = await openDialog({
+            title: 'حذف پروژه و آزادسازی حافظه',
+            message: `پروژه «${proj.name}» با ${meta.count} صفحه (${formatBytes(meta.bytes)}) برای همیشه پاک شود؟`,
+            okText: 'بله، پاک کن',
+            okDanger: true
+          });
+          if (ok) {
+            await dbDeleteProject(proj.id);
+            showToast(`پروژه «${proj.name}» حذف شد.`, 'ok');
+            renderHomeScreen();
+          }
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    async function createProject(name) {
+      const proj = {
+        id: uid('proj'),
+        name: (name || '').trim() || `فصل ${app.projects.length + 1}`,
+        prefix: '',
+        suffix: '',
+        padLength: 3,
+        startZero: false,
+        pageOrder: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      await dbPutProject(proj);
+      return proj;
+    }
+
+    // ورود یکجای عکس‌ها به یک پروژه با مرتب‌سازی طبیعی
+    async function importImagesToProject(project, fileList) {
+      const files = Array.from(fileList || []).filter((f) => isValidImagePath(f.name) || (f.type && f.type.startsWith('image/')));
+      if (files.length === 0) {
+        showToast('تصویر معتبری انتخاب نشد.', 'warn');
+        return;
+      }
+      const sorted = naturalSortRecords(files.map((f) => ({ name: f.name, file: f })));
+      setLoading(true, 'در حال ذخیره لایه‌باز صفحات...', `0 از ${sorted.length}`, 5);
+
+      const existingPages = await dbGetPagesByProject(project.id);
+      const orderMap = new Map((project.pageOrder || []).map((id, idx) => [id, idx]));
+      existingPages.sort((a, b) => (orderMap.get(a.id) ?? 999999) - (orderMap.get(b.id) ?? 999999));
+      const placeholderPages = existingPages.filter((p) => !p.blob);
+
+      for (let i = 0; i < sorted.length; i++) {
+        const rec = sorted[i];
+        const info = splitFilename(rec.name);
+        const thumb = await createThumbnail(rec.file);
+
+        // اگر صفحه بدون عکس (از کد مختصات قبلی) وجود داشت، رویش می‌نشیند
+        let targetPage = placeholderPages[i] || null;
+        if (targetPage) {
+          targetPage.origName = info.nameOnly;
+          targetPage.ext = info.ext;
+          targetPage.mime = rec.file.type || getMimeFromExt(info.ext);
+          targetPage.size = rec.file.size;
+          targetPage.width = thumb.width;
+          targetPage.height = thumb.height;
+          targetPage.thumbDataUrl = thumb.thumbDataUrl;
+          targetPage.blob = rec.file;
+          await dbPutPage(targetPage);
+        } else {
+          const newPage = {
+            id: uid('pg'),
+            projectId: project.id,
+            origName: info.nameOnly,
+            manualStem: null,
+            ext: info.ext,
+            mime: rec.file.type || getMimeFromExt(info.ext),
+            size: rec.file.size,
+            width: thumb.width,
+            height: thumb.height,
+            thumbDataUrl: thumb.thumbDataUrl,
+            blob: rec.file,
+            bubbles: [],
+            strokes: []
+          };
+          await dbPutPage(newPage);
+          project.pageOrder.push(newPage.id);
+        }
+
+        const pct = Math.round(((i + 1) / sorted.length) * 100);
+        setLoading(true, 'در حال ذخیره لایه‌باز صفحات...', `${i + 1} از ${sorted.length}`, pct);
+        if (i % 4 === 0) await yieldUI();
+      }
+
+      await dbPutProject(project);
+      setLoading(false);
+      showToast(`${sorted.length} صفحه با ترتیب خودکار ذخیره شد.`, 'ok');
+    }
+
+    // ورود یکجای فایل ZIP / CBZ به پروژه
+    async function importZipToProject(project, zipFile) {
+      if (!zipFile) return;
+      if (typeof JSZip === 'undefined') {
+        showToast('ابزار خواندن ZIP بارگذاری نشده (اتصال اینترنت را چک کن).', 'err');
+        return;
+      }
+      try {
+        setLoading(true, 'در حال باز کردن آرشیو...', zipFile.name, 15);
+        await yieldUI();
+        const zip = await JSZip.loadAsync(zipFile);
+        const entries = [];
+        zip.forEach((relPath, entry) => {
+          if (!entry.dir && isValidImagePath(relPath)) {
+            entries.push({ name: splitFilename(relPath).nameOnly, entry });
+          }
+        });
+        if (entries.length === 0) {
+          setLoading(false);
+          showToast('هیچ تصویری داخل این فایل پیدا نشد.', 'warn');
+          return;
+        }
+        const sorted = naturalSortRecords(entries);
+        const existingPages = await dbGetPagesByProject(project.id);
+        const orderMap = new Map((project.pageOrder || []).map((id, idx) => [id, idx]));
+        existingPages.sort((a, b) => (orderMap.get(a.id) ?? 999999) - (orderMap.get(b.id) ?? 999999));
+        const placeholderPages = existingPages.filter((p) => !p.blob);
+
+        for (let i = 0; i < sorted.length; i++) {
+          const item = sorted[i];
+          const info = splitFilename(item.name);
+          const rawBlob = await item.entry.async('blob');
+          const mime = getMimeFromExt(info.ext);
+          const typedBlob = rawBlob.type ? rawBlob : rawBlob.slice(0, rawBlob.size, mime);
+          const thumb = await createThumbnail(typedBlob);
+
+          let targetPage = placeholderPages[i] || null;
+          if (targetPage) {
+            targetPage.origName = info.nameOnly;
+            targetPage.ext = info.ext;
+            targetPage.mime = mime;
+            targetPage.size = typedBlob.size;
+            targetPage.width = thumb.width;
+            targetPage.height = thumb.height;
+            targetPage.thumbDataUrl = thumb.thumbDataUrl;
+            targetPage.blob = typedBlob;
+            await dbPutPage(targetPage);
+          } else {
+            const newPage = {
+              id: uid('pg'),
+              projectId: project.id,
+              origName: info.nameOnly,
+              manualStem: null,
+              ext: info.ext,
+              mime,
+              size: typedBlob.size,
+              width: thumb.width,
+              height: thumb.height,
+              thumbDataUrl: thumb.thumbDataUrl,
+              blob: typedBlob,
+              bubbles: [],
+              strokes: []
+            };
+            await dbPutPage(newPage);
+            project.pageOrder.push(newPage.id);
+          }
+
+          const pct = Math.round(((i + 1) / sorted.length) * 100);
+          setLoading(true, 'در حال استخراج و ذخیره صفحات...', `${i + 1} از ${sorted.length}`, pct);
+          if (i % 3 === 0) await yieldUI();
+        }
+        await dbPutProject(project);
+        setLoading(false);
+        showToast(`${sorted.length} صفحه از آرشیو وارد شد.`, 'ok');
+      } catch (err) {
+        console.error(err);
+        setLoading(false);
+        showToast('خطا در خواندن فایل ZIP/CBZ.', 'err');
+      }
+    }
+
+    // ورود هوشمند چندتایی از حافظه داخلی (پشتیبانی همزمان از چند عکس و فایل‌های ZIP/CBZ)
+    async function importMixedFilesToProject(project, fileList) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+
+      const zipFiles = [];
+      const imageFiles = [];
+      for (const f of files) {
+        const lower = (f.name || '').toLowerCase();
+        if (lower.endsWith('.zip') || lower.endsWith('.cbz')) {
+          zipFiles.push(f);
+        } else if (isValidImagePath(f.name) || (f.type && f.type.startsWith('image/'))) {
+          imageFiles.push(f);
+        }
+      }
+
+      if (zipFiles.length === 0 && imageFiles.length === 0) {
+        showToast('فایل تصویر یا آرشیو ZIP/CBZ معتبری انتخاب نشد.', 'warn');
+        return;
+      }
+
+      if (zipFiles.length > 0) {
+        zipFiles.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }));
+        for (const zf of zipFiles) {
+          await importZipToProject(project, zf);
+        }
+      }
+      if (imageFiles.length > 0) {
+        await importImagesToProject(project, imageFiles);
+      }
+    }
+
+    // =========================================================================
+    // 8. صفحه ۲: داخل پوشه (پروژه)
+    // =========================================================================
+    async function openProject(projectId) {
+      const proj = await dbOp('projects', 'readonly', (s) => s.get(projectId));
+      if (!proj) return renderHomeScreen();
+      app.activeProjectId = proj.id;
+      app.activeProject = proj;
+      app.selectMode = false;
+      app.selectedPageIds.clear();
+      await reloadActivePages();
+      renderFolderScreen();
+    }
+
+    async function reloadActivePages() {
+      if (!app.activeProject) return;
+      const pages = await dbGetPagesByProject(app.activeProject.id);
+      const order = Array.isArray(app.activeProject.pageOrder) ? app.activeProject.pageOrder : [];
+      const orderMap = new Map(order.map((id, idx) => [id, idx]));
+      pages.sort((a, b) => {
+        const ia = orderMap.has(a.id) ? orderMap.get(a.id) : 999999;
+        const ib = orderMap.has(b.id) ? orderMap.get(b.id) : 999999;
+        return ia - ib;
+      });
+      // همگام‌سازی pageOrder در صورت تفاوت
+      const cleanOrder = pages.map((p) => p.id);
+      if (JSON.stringify(cleanOrder) !== JSON.stringify(order)) {
+        app.activeProject.pageOrder = cleanOrder;
+        await dbPutProject(app.activeProject);
+      }
+      app.activePages = pages;
+    }
+
+    function updateNamingPanelUI() {
+      const proj = app.activeProject;
+      if (!proj) return;
+      document.getElementById('inpNamingPrefix').value = proj.prefix || '';
+      document.getElementById('inpNamingSuffix').value = proj.suffix || '';
+      document.getElementById('chkStartZero').checked = Boolean(proj.startZero);
+      document.querySelectorAll('.pad-opt-btn').forEach((btn) => {
+        const active = Number(btn.dataset.pad) === (Number(proj.padLength) || 3);
+        btn.className = 'btn-sm pad-opt-btn ' + (active ? 'btn-primary' : 'btn-secondary');
+      });
+      const sample = computePageOutputName(proj, { manualStem: null, ext: 'jpg' }, 0);
+      document.getElementById('lblNamingSample').textContent = sample;
+    }
+
+    function renderFolderScreen() {
+      showScreen('folder');
+      const proj = app.activeProject;
+      if (!proj) return;
+
+      const totalBytes = app.activePages.reduce((acc, p) => acc + (p.size || 0), 0);
+      document.getElementById('folderTitleDisplay').textContent = proj.name;
+      document.getElementById('folderMetaDisplay').textContent = `${app.activePages.length} صفحه • ${formatBytes(totalBytes)}`;
+      updateNamingPanelUI();
+
+      const selBtn = document.getElementById('btnToggleSelectMode');
+      selBtn.className = 'btn-sm ' + (app.selectMode ? 'btn-primary' : 'btn-secondary');
+
+      const selBar = document.getElementById('selectionBar');
+      selBar.classList.toggle('hidden', !app.selectMode);
+      document.getElementById('lblSelectedCount').textContent = `${app.selectedPageIds.size} صفحه انتخاب شد`;
+
+      const emptyEl = document.getElementById('folderEmptyPages');
+      const grid = document.getElementById('pagesGrid');
+      emptyEl.classList.toggle('hidden', app.activePages.length > 0);
+      grid.innerHTML = '';
+
+      app.activePages.forEach((page, idx) => {
+        const outName = computePageOutputName(proj, page, idx);
+        const isSelected = app.selectedPageIds.has(page.id);
+        const strokeCount = Array.isArray(page.strokes) ? page.strokes.length : 0;
+        const bubbleCount = Array.isArray(page.bubbles) ? page.bubbles.length : 0;
+
+        const tile = document.createElement('div');
+        tile.className = 'page-tile' + (isSelected ? ' selected-tile' : '');
+        tile.innerHTML = `
+          <div class="page-tile-thumb">
+            ${page.thumbDataUrl
+              ? `<img src="${page.thumbDataUrl}" alt="" loading="lazy" />`
+              : `<div class="project-thumb-placeholder">⏳ بدون عکس</div>`
+            }
+            <span class="page-num-pill">${idx + 1}</span>
+            ${app.selectMode ? `<span class="select-check-badge">${isSelected ? '✓' : ''}</span>` : ''}
+            <div class="page-status-pills">
+              ${strokeCount > 0 ? `<span class="mini-tag clean-tag">🖌️ ${strokeCount}</span>` : ''}
+              ${bubbleCount > 0 ? `<span class="mini-tag">💬 ${bubbleCount}</span>` : ''}
+            </div>
+          </div>
+          <div class="page-tile-footer">
+            <div class="page-out-name"></div>
+            <div class="page-orig-name"></div>
+          </div>
+        `;
+        tile.querySelector('.page-out-name').textContent = outName;
+        tile.querySelector('.page-orig-name').textContent = page.origName || '---';
+
+        tile.addEventListener('click', () => {
+          if (app.selectMode) {
+            if (app.selectedPageIds.has(page.id)) app.selectedPageIds.delete(page.id);
+            else app.selectedPageIds.add(page.id);
+            renderFolderScreen();
+          } else {
+            openPageActionModal(page.id, idx);
+          }
+        });
+        grid.appendChild(tile);
+      });
+    }
+
+    function openPageActionModal(pageId, idx) {
+      const page = app.activePages[idx];
+      if (!page) return;
+      app.actionPageId = pageId;
+      app.activePageIdx = idx;
+      const outName = computePageOutputName(app.activeProject, page, idx);
+      document.getElementById('lblPageActTitle').textContent = `صفحه ${idx + 1} از ${app.activePages.length}`;
+      document.getElementById('lblPageActSub').textContent = `${outName}  •  ${page.origName || 'بدون فایل'}`;
+      document.getElementById('inpActManualName').value = page.manualStem || '';
+      document.getElementById('btnActMoveUp').disabled = idx === 0;
+      document.getElementById('btnActMoveDown').disabled = idx === app.activePages.length - 1;
+      document.getElementById('btnActSplitUp').disabled = app.activePages.length <= 1 || idx >= app.activePages.length - 1;
+      document.getElementById('btnActSplitDown').disabled = app.activePages.length <= 1 || idx <= 0;
+      document.getElementById('modalPageAction').classList.remove('hidden');
+    }
+
+    // اعمال کد ترجمه و مختصات روی صفحات پوشه فعلی
+    async function applyCoordsToActiveProject(rawText) {
+      let text = String(rawText || '').trim();
+      if (!text) throw new Error('کادر کد مختصات خالی است.');
+      text = text.replace(/^```[a-zA-Z]*\s*/i, '').replace(/```$/i, '').trim();
+      text = text.replace(/^(const|let|var)\s+[a-zA-Z0-9_$]+\s*=\s*/i, '').trim();
+      text = text.replace(/^[a-zA-Z0-9_$.]+\s*=\s*/i, '').trim();
+      if (text.endsWith(';')) text = text.slice(0, -1).trim();
+
+      let parsed = null;
+      try { parsed = JSON.parse(text); }
+      catch (_) {
+        try { parsed = new Function('return (' + text + ');')(); }
+        catch (__) { throw new Error('فرمت کد معتبر نیست! مطمئن شو کامل کپی کرده‌ای.'); }
+      }
+      if (parsed && !Array.isArray(parsed) && typeof parsed === 'object') {
+        if (Array.isArray(parsed.pages)) parsed = parsed.pages;
+        else if (Array.isArray(parsed.MANGA_PAGES)) parsed = parsed.MANGA_PAGES;
+        else if (Array.isArray(parsed.PAGES_DATA)) parsed = parsed.PAGES_DATA;
+        else if (Array.isArray(parsed.bubbles)) parsed = [parsed];
+      }
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error('آرایه‌ای از صفحات در کد پیدا نشد.');
+      }
+
+      let totalBubbles = 0;
+      for (let i = 0; i < parsed.length; i++) {
+        const item = parsed[i];
+        const rawBubbles = Array.isArray(item.bubbles) ? item.bubbles : [];
+        const normBubbles = rawBubbles.map((b, bIdx) => normalizeBubble(b, i, bIdx));
+        totalBubbles += normBubbles.length;
+
+        let targetPage = app.activePages[i];
+        if (!targetPage) {
+          targetPage = {
+            id: uid('pg'),
+            projectId: app.activeProject.id,
+            origName: item.id ? String(item.id) : String(i + 1).padStart(3, '0'),
+            manualStem: null,
+            ext: 'jpg',
+            mime: 'image/jpeg',
+            size: 0,
+            width: 1080,
+            height: 1528,
+            thumbDataUrl: null,
+            blob: null,
+            bubbles: normBubbles,
+            strokes: []
+          };
+          app.activeProject.pageOrder.push(targetPage.id);
+          app.activePages.push(targetPage);
+        } else {
+          targetPage.bubbles = normBubbles;
+        }
+        await dbPutPage(targetPage);
+      }
+      await dbPutProject(app.activeProject);
+      renderFolderScreen();
+      return { pageCount: parsed.length, bubbleCount: totalBubbles };
+    }
+
+    // جدا کردن بخشی از صفحات به پوشه جدید
+    async function splitPagesToNewProject(pageIdsToMove, suffixLabel) {
+      if (!pageIdsToMove || pageIdsToMove.length === 0) return;
+      const moveSet = new Set(pageIdsToMove);
+      const newProj = await createProject(`${app.activeProject.name} (${suffixLabel})`);
+      const remainingOrder = [];
+
+      for (const p of app.activePages) {
+        if (moveSet.has(p.id)) {
+          p.projectId = newProj.id;
+          await dbPutPage(p);
+          newProj.pageOrder.push(p.id);
+        } else {
+          remainingOrder.push(p.id);
+        }
+      }
+      app.activeProject.pageOrder = remainingOrder;
+      await dbPutProject(app.activeProject);
+      await dbPutProject(newProj);
+      await reloadActivePages();
+      app.selectMode = false;
+      app.selectedPageIds.clear();
+      renderFolderScreen();
+      showToast(`${pageIdsToMove.length} صفحه به پوشه جدید «${newProj.name}» منتقل شد.`, 'ok');
+    }
+
+    // =========================================================================
+    // 9. صفحه ۳: ویرایشگر تصویر تمام‌صفحه (قلم، پاک‌کن، قطره‌چکان، زوم دو انگشتی)
+    // =========================================================================
+    const cleanCanvas = document.getElementById('cleanCanvas');
+    const cleanStage = document.getElementById('cleanStage');
+    const cleanViewport = document.getElementById('cleanViewport');
+
+    function updateCleanStageTransform() {
+      cleanStage.style.transform = `translate(${app.cleanTx}px, ${app.cleanTy}px) scale(${app.cleanZoom})`;
+    }
+
+    function fitCleanCanvasToViewport() {
+      const vw = cleanViewport.clientWidth || window.innerWidth;
+      const vh = cleanViewport.clientHeight || (window.innerHeight - 160);
+      const cw = cleanCanvas.width || 1080;
+      const ch = cleanCanvas.height || 1528;
+      const fitScale = Math.min((vw - 16) / cw, (vh - 16) / ch);
+      app.cleanZoom = Math.max(0.1, fitScale);
+      app.cleanTx = (vw - cw * app.cleanZoom) / 2;
+      app.cleanTy = (vh - ch * app.cleanZoom) / 2;
+      updateCleanStageTransform();
+    }
+
+    async function openCleanEditor(pageIdx) {
+      if (pageIdx < 0 || pageIdx >= app.activePages.length) return;
+      app.activePageIdx = pageIdx;
+      app.cleanRedoStack = [];
+      app.cleanPointers.clear();
+      app.cleanDrawingStroke = null;
+      app.cleanPinchStart = null;
+      hideBrushCursorRing();
+      hideBrushSizePreview(0);
+      showScreen('clean');
+
+      const page = app.activePages[pageIdx];
+      document.getElementById('lblCleanPageNum').textContent = `${pageIdx + 1} / ${app.activePages.length}`;
+      document.getElementById('btnCleanPrevPage').disabled = pageIdx === 0;
+      document.getElementById('btnCleanNextPage').disabled = pageIdx === app.activePages.length - 1;
+      document.getElementById('btnCleanToggleBubbles').style.opacity = app.cleanShowBubbles ? '1' : '0.45';
+
+      const img = await loadFullPageImage(page);
+      renderPageToCanvas(page, img, cleanCanvas, { showBubbles: app.cleanShowBubbles });
+      await yieldUI();
+      fitCleanCanvasToViewport();
+    }
+
+    function redrawCleanCanvas() {
+      const page = app.activePages[app.activePageIdx];
+      if (!page) return;
+      renderPageToCanvas(page, app.currentLoadedImg, cleanCanvas, { showBubbles: app.cleanShowBubbles });
+    }
+
+    function setCleanTool(tool) {
+      app.cleanTool = tool;
+      document.getElementById('btnToolPen').classList.toggle('active', tool === 'pen');
+      document.getElementById('btnToolEraser').classList.toggle('active', tool === 'eraser');
+      document.getElementById('btnToolEyedropper').classList.toggle('active', tool === 'eyedropper');
+      document.getElementById('btnToolPan').classList.toggle('active', tool === 'pan');
+      if (tool !== 'eyedropper') {
+        document.getElementById('eyedropperLoupe').classList.add('hidden');
+      }
+    }
+
+    function setCleanColor(hex) {
+      app.cleanColor = hex;
+      document.querySelectorAll('.color-swatch-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.color.toLowerCase() === hex.toLowerCase());
+      });
+    }
+
+    function screenToCleanCanvasPercent(clientX, clientY) {
+      const rect = cleanViewport.getBoundingClientRect();
+      const vx = clientX - rect.left;
+      const vy = clientY - rect.top;
+      const cx = (vx - app.cleanTx) / app.cleanZoom;
+      const cy = (vy - app.cleanTy) / app.cleanZoom;
+      return {
+        px: cx,
+        py: cy,
+        x: (cx / cleanCanvas.width) * 100,
+        y: (cy / cleanCanvas.height) * 100
+      };
+    }
+
+    function isColorDark(hex) {
+      const m = String(hex || '').replace('#', '').trim();
+      if (m.length !== 6) return false;
+      const r = parseInt(m.slice(0, 2), 16);
+      const g = parseInt(m.slice(2, 4), 16);
+      const b = parseInt(m.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) < 128;
+    }
+
+    function getCleanBrushScreenDiameter() {
+      const cw = cleanCanvas.width || 1080;
+      const scaleRatio = cw / 1080;
+      const canvasPx = Math.max(1, (Number(app.cleanSize) || 24) * scaleRatio);
+      return Math.max(4, canvasPx * app.cleanZoom);
+    }
+
+    function applyBrushRingStyle(el, filled) {
+      const isEraser = app.cleanTool === 'eraser';
+      if (isEraser) {
+        el.style.border = '1.5px dashed #000000';
+        el.style.boxShadow = '0 0 0 1px rgba(255,255,255,0.9)';
+        el.style.background = filled ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.1)';
+      } else {
+        const dark = isColorDark(app.cleanColor);
+        el.style.border = dark ? '1.5px solid #ffffff' : '1.5px solid #000000';
+        el.style.boxShadow = dark ? '0 0 0 1px rgba(0,0,0,0.45)' : '0 0 0 1px rgba(255,255,255,0.75)';
+        el.style.background = filled ? app.cleanColor : 'transparent';
+      }
+    }
+
+    function showBrushCursorRing(clientX, clientY) {
+      const ring = document.getElementById('brushCursorRing');
+      if (!ring) return;
+      const rect = cleanViewport.getBoundingClientRect();
+      const diam = getCleanBrushScreenDiameter();
+      ring.style.width = diam + 'px';
+      ring.style.height = diam + 'px';
+      ring.style.left = (clientX - rect.left) + 'px';
+      ring.style.top = (clientY - rect.top) + 'px';
+      applyBrushRingStyle(ring, false);
+      ring.classList.remove('hidden');
+    }
+
+    function hideBrushCursorRing() {
+      const ring = document.getElementById('brushCursorRing');
+      if (ring) ring.classList.add('hidden');
+    }
+
+    let brushSizePreviewTimer = null;
+    function showBrushSizePreview(autoHideMs = 0) {
+      const wrap = document.getElementById('brushSizePreviewWrap');
+      const circle = document.getElementById('brushSizePreviewCircle');
+      const lbl = document.getElementById('brushSizePreviewLabel');
+      if (!wrap || !circle || !lbl) return;
+      clearTimeout(brushSizePreviewTimer);
+
+      const diam = getCleanBrushScreenDiameter();
+      circle.style.width = diam + 'px';
+      circle.style.height = diam + 'px';
+      applyBrushRingStyle(circle, true);
+      lbl.textContent = (app.cleanTool === 'eraser' ? 'پاک‌کن ' : '') + app.cleanSize + ' px';
+      wrap.classList.remove('hidden');
+
+      if (autoHideMs > 0) {
+        brushSizePreviewTimer = setTimeout(() => {
+          wrap.classList.add('hidden');
+        }, autoHideMs);
+      }
+    }
+
+    function hideBrushSizePreview(delayMs = 0) {
+      const wrap = document.getElementById('brushSizePreviewWrap');
+      if (!wrap) return;
+      clearTimeout(brushSizePreviewTimer);
+      if (delayMs > 0) {
+        brushSizePreviewTimer = setTimeout(() => wrap.classList.add('hidden'), delayMs);
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function pickColorAtScreenPos(clientX, clientY) {
+      const pos = screenToCleanCanvasPercent(clientX, clientY);
+      const x = Math.max(0, Math.min(cleanCanvas.width - 1, Math.round(pos.px)));
+      const y = Math.max(0, Math.min(cleanCanvas.height - 1, Math.round(pos.py)));
+      const ctx = cleanCanvas.getContext('2d');
+      const d = ctx.getImageData(x, y, 1, 1).data;
+      const hex = '#' + [d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+      const loupe = document.getElementById('eyedropperLoupe');
+      loupe.classList.remove('hidden');
+      document.getElementById('eyedropperDot').style.background = hex;
+      document.getElementById('eyedropperHex').textContent = hex.toUpperCase();
+      return hex;
+    }
+
+    // رویدادهای Pointer برای ویرایشگر تصویر (پشتیبانی کامل از زوم دو انگشتی + قلم روان)
+    cleanViewport.addEventListener('pointerdown', (e) => {
+      cleanViewport.setPointerCapture(e.pointerId);
+      app.cleanPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      // اگر دو انگشت روی صفحه آمد: شروع زوم و جابه‌جایی
+      if (app.cleanPointers.size === 2) {
+        // لغو نقطه تصادفی انگشت اول اگر کمتر از 160ms قبل شروع شده بود
+        if (app.cleanDrawingStroke && (Date.now() - app.cleanStrokeStartTime < 180 || app.cleanDrawingStroke.points.length <= 3)) {
+          const page = app.activePages[app.activePageIdx];
+          if (page && Array.isArray(page.strokes)) {
+            const idx = page.strokes.indexOf(app.cleanDrawingStroke);
+            if (idx !== -1) page.strokes.splice(idx, 1);
+            redrawCleanCanvas();
+          }
+        }
+        app.cleanDrawingStroke = null;
+        app.cleanIsPanning = false;
+        app.cleanEyedropping = false;
+        hideBrushCursorRing();
+        document.getElementById('eyedropperLoupe').classList.add('hidden');
+
+        const pts = Array.from(app.cleanPointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+        const rect = cleanViewport.getBoundingClientRect();
+        app.cleanPinchStart = {
+          dist: Math.max(10, dist),
+          zoom: app.cleanZoom,
+          tx: app.cleanTx,
+          ty: app.cleanTy,
+          midVx: midX - rect.left,
+          midVy: midY - rect.top
+        };
+        return;
+      }
+
+      if (app.cleanPointers.size > 2) return;
+
+      const page = app.activePages[app.activePageIdx];
+      if (!page) return;
+
+      if (app.cleanTool === 'pan') {
+        app.cleanIsPanning = true;
+        app.cleanPanStart = { x: e.clientX, y: e.clientY, tx: app.cleanTx, ty: app.cleanTy };
+        return;
+      }
+
+      if (app.cleanTool === 'eyedropper') {
+        app.cleanEyedropping = true;
+        pickColorAtScreenPos(e.clientX, e.clientY);
+        return;
+      }
+
+      // قلم یا پاک‌کن
+      hideBrushSizePreview(0);
+      showBrushCursorRing(e.clientX, e.clientY);
+      const pos = screenToCleanCanvasPercent(e.clientX, e.clientY);
+      if (!Array.isArray(page.strokes)) page.strokes = [];
+      app.cleanStrokeStartTime = Date.now();
+      app.cleanDrawingStroke = {
+        tool: app.cleanTool,
+        color: app.cleanColor,
+        size: app.cleanSize,
+        points: [{ x: Math.round(pos.x * 100) / 100, y: Math.round(pos.y * 100) / 100 }]
+      };
+      page.strokes.push(app.cleanDrawingStroke);
+      app.cleanRedoStack = [];
+      redrawCleanCanvas();
+    });
+
+    cleanViewport.addEventListener('pointermove', (e) => {
+      if (!app.cleanPointers.has(e.pointerId)) return;
+      app.cleanPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (app.cleanPointers.size === 2 && app.cleanPinchStart) {
+        const pts = Array.from(app.cleanPointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+        const rect = cleanViewport.getBoundingClientRect();
+        const curMidVx = midX - rect.left;
+        const curMidVy = midY - rect.top;
+
+        const scaleFactor = dist / app.cleanPinchStart.dist;
+        const newZoom = Math.max(0.1, Math.min(8, app.cleanPinchStart.zoom * scaleFactor));
+        const ratio = newZoom / app.cleanPinchStart.zoom;
+        app.cleanZoom = newZoom;
+        app.cleanTx = curMidVx - (app.cleanPinchStart.midVx - app.cleanPinchStart.tx) * ratio;
+        app.cleanTy = curMidVy - (app.cleanPinchStart.midVy - app.cleanPinchStart.ty) * ratio;
+        updateCleanStageTransform();
+        return;
+      }
+
+      if (app.cleanIsPanning && app.cleanPanStart) {
+        app.cleanTx = app.cleanPanStart.tx + (e.clientX - app.cleanPanStart.x);
+        app.cleanTy = app.cleanPanStart.ty + (e.clientY - app.cleanPanStart.y);
+        updateCleanStageTransform();
+        return;
+      }
+
+      if (app.cleanEyedropping) {
+        pickColorAtScreenPos(e.clientX, e.clientY);
+        return;
+      }
+
+      if (app.cleanDrawingStroke) {
+        showBrushCursorRing(e.clientX, e.clientY);
+        const pos = screenToCleanCanvasPercent(e.clientX, e.clientY);
+        const nx = Math.round(pos.x * 100) / 100;
+        const ny = Math.round(pos.y * 100) / 100;
+        const pts = app.cleanDrawingStroke.points;
+        const last = pts[pts.length - 1];
+        if (!last || Math.hypot(nx - last.x, ny - last.y) >= 0.12) {
+          pts.push({ x: nx, y: ny });
+          redrawCleanCanvas();
+        }
+      }
+    });
+
+    async function handleCleanPointerEnd(e) {
+      app.cleanPointers.delete(e.pointerId);
+      if (app.cleanPointers.size < 2) {
+        app.cleanPinchStart = null;
+      }
+      if (app.cleanIsPanning && app.cleanPointers.size === 0) {
+        app.cleanIsPanning = false;
+        app.cleanPanStart = null;
+      }
+      if (app.cleanEyedropping && app.cleanPointers.size === 0) {
+        app.cleanEyedropping = false;
+        const picked = pickColorAtScreenPos(e.clientX, e.clientY);
+        document.getElementById('eyedropperLoupe').classList.add('hidden');
+        const sw = document.getElementById('btnPickedSwatch');
+        sw.dataset.color = picked;
+        sw.style.background = picked;
+        sw.classList.remove('hidden');
+        setCleanColor(picked);
+        setCleanTool('pen');
+        showToast(`رنگ ${picked.toUpperCase()} انتخاب شد.`, 'ok');
+      }
+      if (app.cleanPointers.size === 0) {
+        hideBrushCursorRing();
+      }
+      if (app.cleanDrawingStroke && app.cleanPointers.size === 0) {
+        app.cleanDrawingStroke = null;
+        const page = app.activePages[app.activePageIdx];
+        if (page) await dbPutPage(page);
+      }
+    }
+
+    cleanViewport.addEventListener('pointerup', handleCleanPointerEnd);
+    cleanViewport.addEventListener('pointercancel', handleCleanPointerEnd);
+
+    // زوم با اسکرول موس برای تست روی دسکتاپ هم کار کند
+    cleanViewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = cleanViewport.getBoundingClientRect();
+      const vx = e.clientX - rect.left;
+      const vy = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.12 : 0.88;
+      const newZoom = Math.max(0.1, Math.min(8, app.cleanZoom * factor));
+      const ratio = newZoom / app.cleanZoom;
+      app.cleanZoom = newZoom;
+      app.cleanTx = vx - (vx - app.cleanTx) * ratio;
+      app.cleanTy = vy - (vy - app.cleanTy) * ratio;
+      updateCleanStageTransform();
+    }, { passive: false });
+
+    // =========================================================================
+    // 10. صفحه ۴: فضای تایپ (تایپ‌ستر با محدوده باز اندازه‌ها و چرخش 2D/3D)
+    // =========================================================================
+    const typesetCanvas = document.getElementById('typesetCanvas');
+
+    async function openTypesetEditor(pageIdx) {
+      if (pageIdx < 0 || pageIdx >= app.activePages.length) return;
+      app.activePageIdx = pageIdx;
+      const page = app.activePages[pageIdx];
+      app.selectedBubbleId = page.bubbles[0]?.id || null;
+      showScreen('typeset');
+
+      document.getElementById('lblTypePageNum').textContent = `${pageIdx + 1} / ${app.activePages.length}`;
+      document.getElementById('btnTypePrevPage').disabled = pageIdx === 0;
+      document.getElementById('btnTypeNextPage').disabled = pageIdx === app.activePages.length - 1;
+
+      await loadFullPageImage(page);
+      applyTypesetZoom(app.typesetZoom);
+      renderTypesetBubblesList();
+      drawTypesetCanvas(true);
+    }
+
+    function drawTypesetCanvas(highlight = true) {
+      const page = app.activePages[app.activePageIdx];
+      if (!page) return;
+      renderPageToCanvas(page, app.currentLoadedImg, typesetCanvas, {
+        highlightBubbleId: highlight ? app.selectedBubbleId : null,
+        showBubbles: true
+      });
+    }
+
+    let savePageTimer = null;
+    function scheduleSaveActivePage() {
+      clearTimeout(savePageTimer);
+      savePageTimer = setTimeout(async () => {
+        const page = app.activePages[app.activePageIdx];
+        if (page) await dbPutPage(page);
+      }, 250);
+    }
+
+    function applyTypesetZoom(z) {
+      app.typesetZoom = Math.max(100, Math.min(400, z));
+      document.getElementById('lblTypeZoom').textContent = app.typesetZoom + '%';
+      typesetCanvas.style.width = app.typesetZoom + '%';
+      typesetCanvas.style.maxWidth = app.typesetZoom > 100 ? 'none' : '100%';
+    }
+
+    function syncPageGlobalFontUI() {
+      const page = app.activePages[app.activePageIdx];
+      const rng = document.getElementById('rngPageFont');
+      const lbl = document.getElementById('lblPageFont');
+      if (!page || !page.bubbles || page.bubbles.length === 0) {
+        rng.value = 24;
+        lbl.textContent = '-';
+        return;
+      }
+      const avg = Math.round(page.bubbles.reduce((s, b) => s + (Number(b.fontSize) || 24), 0) / page.bubbles.length);
+      rng.value = Math.max(8, Math.min(220, avg));
+      lbl.textContent = avg;
+    }
+
+    function renderTypesetBubblesList() {
+      const page = app.activePages[app.activePageIdx];
+      const container = document.getElementById('bubblesContainer');
+      syncPageGlobalFontUI();
+      if (!page) return;
+
+      const outName = computePageOutputName(app.activeProject, page, app.activePageIdx);
+      document.getElementById('lblBubblesHeader').textContent = `حباب‌های ${outName} (${page.bubbles.length})`;
+      container.innerHTML = '';
+
+      if (page.bubbles.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:11px; padding:12px;">هنوز حبابی روی این صفحه نیست. روی «+ حباب جدید» بزن یا از داخل پوشه کد ترجمه را وارد کن.</div>`;
+        return;
+      }
+
+      const ordered = page.bubbles
+        .map((b, origIdx) => ({ b, origIdx }))
+        .sort((a, z) => {
+          if (a.b.id === app.selectedBubbleId) return -1;
+          if (z.b.id === app.selectedBubbleId) return 1;
+          return a.origIdx - z.origIdx;
+        });
+
+      ordered.forEach(({ b, origIdx }) => {
+        if (b.borderRadius === undefined) b.borderRadius = 25;
+        if (b.strokeWidth === undefined) b.strokeWidth = 6.0;
+        if (b.rot2d === undefined) b.rot2d = 0;
+        if (b.rot3d === undefined) b.rot3d = 0;
+        if (!b.rot3dAxis) b.rot3dAxis = 'y';
+
+        const rotOpen = app.openRotDrawerBubbleIds.has(b.id);
+        const hasRot = (b.rot2d % 360 !== 0) || (b.rot3d % 360 !== 0);
+
+        const item = document.createElement('div');
+        item.className = 'bubble-item' + (b.id === app.selectedBubbleId ? ' selected' : '');
+        item.innerHTML = `
+          <div class="nudge-bar">
+            <span style="font-size:10px; color:#94a3b8;">🎯 جابه‌جایی دقیق:</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="nudge-btn btn-mv-r">➡️ راست</button>
+              <button type="button" class="nudge-btn btn-mv-u">⬆️ بالا</button>
+              <button type="button" class="nudge-btn btn-mv-d">⬇️ پایین</button>
+              <button type="button" class="nudge-btn btn-mv-l">⬅️ چپ</button>
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="ctrl-card">
+              <div class="ctrl-head">
+                <span>اندازه فونت (تا ۲۲۰):</span>
+                <strong class="val-fs" style="color:#fff;">${b.fontSize}</strong>
+              </div>
+              <div class="slider-row">
+                <button type="button" class="step-btn btn-fs-m">−</button>
+                <input type="range" class="inp-fs" min="8" max="220" step="2" value="${b.fontSize}" />
+                <button type="button" class="step-btn btn-fs-p">+</button>
+              </div>
+            </div>
+
+            <div class="ctrl-card">
+              <div class="ctrl-head">
+                <span>شکل پاک‌کن:</span>
+                <div style="display:flex; gap:3px;">
+                  <button type="button" class="pill-toggle btn-dark ${b.dark ? 'active-dark' : ''}">سیاه</button>
+                  <button type="button" class="pill-toggle btn-stroke ${b.useStroke ? 'active-amber' : ''}">استروک</button>
+                </div>
+              </div>
+              <select class="inp-shape" style="padding:4px; font-size:11px;">
+                <option value="ellipse" ${b.shape === 'ellipse' ? 'selected' : ''}>⚪ بیضی</option>
+                <option value="rect" ${b.shape === 'rect' ? 'selected' : ''}>⬜ مستطیل گوشه‌گرد</option>
+              </select>
+            </div>
+
+            ${b.useStroke ? `
+              <div class="ctrl-card" style="grid-column: span 2;">
+                <div class="ctrl-head">
+                  <span style="color:#fde047;">ضخامت استروک (تا ۴۰):</span>
+                  <strong class="val-sw" style="color:#fde047;">${Number(b.strokeWidth).toFixed(1)}</strong>
+                </div>
+                <div class="slider-row">
+                  <button type="button" class="step-btn btn-sw-m">−</button>
+                  <input type="range" class="inp-sw" min="0.5" max="40" step="0.5" value="${b.strokeWidth}" />
+                  <button type="button" class="step-btn btn-sw-p">+</button>
+                </div>
+              </div>
+            ` : `
+              <div class="ctrl-card">
+                <div class="ctrl-head">
+                  <span>عرض پاک‌کن (تا کل صفحه):</span>
+                  <strong class="val-rx" style="color:#fff;">${Number(b.rx).toFixed(1)}</strong>
+                </div>
+                <div class="slider-row">
+                  <button type="button" class="step-btn btn-rx-m">−</button>
+                  <input type="range" class="inp-rx" min="0.5" max="100" step="0.5" value="${b.rx}" />
+                  <button type="button" class="step-btn btn-rx-p">+</button>
+                </div>
+              </div>
+              <div class="ctrl-card">
+                <div class="ctrl-head">
+                  <span>ارتفاع پاک‌کن (تا کل صفحه):</span>
+                  <strong class="val-ry" style="color:#fff;">${Number(b.ry).toFixed(1)}</strong>
+                </div>
+                <div class="slider-row">
+                  <button type="button" class="step-btn btn-ry-m">−</button>
+                  <input type="range" class="inp-ry" min="0.5" max="100" step="0.5" value="${b.ry}" />
+                  <button type="button" class="step-btn btn-ry-p">+</button>
+                </div>
+              </div>
+              ${b.shape === 'rect' ? `
+                <div class="ctrl-card" style="grid-column: span 2;">
+                  <div class="ctrl-head">
+                    <span>گردی گوشه‌ها:</span>
+                    <strong class="val-br" style="color:#fff;">${Math.round(b.borderRadius)}%</strong>
+                  </div>
+                  <div class="slider-row">
+                    <button type="button" class="step-btn btn-br-m">−</button>
+                    <input type="range" class="inp-br" min="0" max="100" step="5" value="${Math.round(b.borderRadius)}" />
+                    <button type="button" class="step-btn btn-br-p">+</button>
+                  </div>
+                </div>
+              ` : ''}
+            `}
+          </div>
+
+          <!-- بخش تاشوی چرخش دو‌بعدی و سه‌بعدی (خارج از دست و پا) -->
+          <div class="adv-rot-wrap">
+            <button type="button" class="adv-rot-toggle btn-rot-drawer">
+              <span>🔄 چرخش دو‌بعدی و سه‌بعدی ${hasRot ? `(2D: ${b.rot2d}° | 3D: ${b.rot3d}°)` : ''}</span>
+              <span>${rotOpen ? '▲' : '▼'}</span>
+            </button>
+            <div class="adv-rot-body ${rotOpen ? '' : 'hidden'}">
+              <div class="ctrl-card">
+                <div class="ctrl-head">
+                  <span>چرخش دو‌بعدی (0 تا 360°):</span>
+                  <div style="display:flex; align-items:center; gap:5px;">
+                    <strong class="val-r2" style="color:#38bdf8;">${b.rot2d}°</strong>
+                    <button type="button" class="pill-toggle btn-r2-reset">صفر</button>
+                  </div>
+                </div>
+                <div class="slider-row">
+                  <button type="button" class="step-btn btn-r2-m">−</button>
+                  <input type="range" class="inp-r2" min="0" max="360" step="1" value="${b.rot2d}" />
+                  <button type="button" class="step-btn btn-r2-p">+</button>
+                </div>
+              </div>
+
+              <div class="ctrl-card">
+                <div class="ctrl-head">
+                  <span>چرخش سه‌بعدی پرسپکتیو (0 تا 360°):</span>
+                  <div style="display:flex; align-items:center; gap:4px;">
+                    <strong class="val-r3" style="color:#c084fc;">${b.rot3d}°</strong>
+                    <button type="button" class="pill-toggle btn-r3-axis" title="تغییر محور چرخش سه‌بعدی">${b.rot3dAxis === 'x' ? 'محور افقی' : 'محور عمودی'}</button>
+                    <button type="button" class="pill-toggle btn-r3-reset">صفر</button>
+                  </div>
+                </div>
+                <div class="slider-row">
+                  <button type="button" class="step-btn btn-r3-m">−</button>
+                  <input type="range" class="inp-r3" min="0" max="360" step="1" value="${b.rot3d}" />
+                  <button type="button" class="step-btn btn-r3-p">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:8px; padding-top:6px; border-top:1px dashed #334155;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:5px; font-size:11px; margin-bottom:4px;">
+              <span style="font-weight:800; color:#a5b4fc;">${b.id === app.selectedBubbleId ? '📌 فعال — ' : ''}حباب #${origIdx + 1}</span>
+              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                <label style="color:#fde047; display:flex; align-items:center; gap:2px; cursor:pointer;">
+                  <input type="checkbox" class="inp-sfx" ${b.isSfx && !b.customFont ? 'checked' : ''} />
+                  <span>لامیا</span>
+                </label>
+                <div class="abcd-box">
+                  ${['a','b','c','d'].map(slot => `
+                    <label>
+                      <input type="checkbox" class="inp-cf" data-slot="${slot}" ${b.customFont === slot ? 'checked' : ''} />
+                      <span>${slot}</span>
+                    </label>
+                  `).join('')}
+                </div>
+                <label style="color:#38bdf8; display:flex; align-items:center; gap:2px; cursor:pointer;">
+                  <input type="checkbox" class="inp-vert" ${b.vertical ? 'checked' : ''} />
+                  <span>عمودی</span>
+                </label>
+                <button type="button" class="btn-danger btn-sm btn-del-b" style="padding:2px 6px; font-size:10px;">حذف</button>
+              </div>
+            </div>
+            <textarea class="inp-ta" rows="2" style="width:100%;"></textarea>
+          </div>
+        `;
+
+        const ta = item.querySelector('.inp-ta');
+        ta.value = b.fa;
+        ta.addEventListener('focus', () => {
+          if (app.selectedBubbleId !== b.id) {
+            app.selectedBubbleId = b.id;
+            renderTypesetBubblesList();
+            drawTypesetCanvas(true);
+          }
+        });
+        ta.addEventListener('input', (e) => {
+          b.fa = e.target.value;
+          scheduleSaveActivePage();
+          drawTypesetCanvas(true);
+        });
+
+        const nudge = (dx, dy) => {
+          b.cx = Math.max(0, Math.min(100, Math.round((b.cx + dx) * 10) / 10));
+          b.cy = Math.max(0, Math.min(100, Math.round((b.cy + dy) * 10) / 10));
+          scheduleSaveActivePage();
+          drawTypesetCanvas(true);
+        };
+        item.querySelector('.btn-mv-r').addEventListener('click', () => nudge(0.3, 0));
+        item.querySelector('.btn-mv-l').addEventListener('click', () => nudge(-0.3, 0));
+        item.querySelector('.btn-mv-u').addEventListener('click', () => nudge(0, -0.3));
+        item.querySelector('.btn-mv-d').addEventListener('click', () => nudge(0, 0.3));
+
+        const inpFs = item.querySelector('.inp-fs');
+        const valFs = item.querySelector('.val-fs');
+        const setFs = (v) => {
+          b.fontSize = Math.max(8, Math.min(220, Math.round(v)));
+          inpFs.value = b.fontSize;
+          valFs.textContent = b.fontSize;
+          syncPageGlobalFontUI();
+          scheduleSaveActivePage();
+          drawTypesetCanvas(true);
+        };
+        inpFs.addEventListener('input', (e) => setFs(Number(e.target.value)));
+        item.querySelector('.btn-fs-m').addEventListener('click', () => setFs(b.fontSize - 2));
+        item.querySelector('.btn-fs-p').addEventListener('click', () => setFs(b.fontSize + 2));
+
+        item.querySelector('.btn-dark').addEventListener('click', () => {
+          b.dark = !b.dark;
+          app.selectedBubbleId = b.id;
+          scheduleSaveActivePage();
+          renderTypesetBubblesList();
+          drawTypesetCanvas(true);
+        });
+        item.querySelector('.btn-stroke').addEventListener('click', () => {
+          b.useStroke = !b.useStroke;
+          app.selectedBubbleId = b.id;
+          scheduleSaveActivePage();
+          renderTypesetBubblesList();
+          drawTypesetCanvas(true);
+        });
+        item.querySelector('.inp-shape').addEventListener('change', (e) => {
+          b.shape = e.target.value;
+          scheduleSaveActivePage();
+          renderTypesetBubblesList();
+          drawTypesetCanvas(true);
+        });
+
+        if (b.useStroke) {
+          const inpSw = item.querySelector('.inp-sw');
+          const valSw = item.querySelector('.val-sw');
+          const setSw = (v) => {
+            b.strokeWidth = Math.max(0.5, Math.min(40, Math.round(v * 10) / 10));
+            inpSw.value = b.strokeWidth;
+            valSw.textContent = b.strokeWidth.toFixed(1);
+            scheduleSaveActivePage();
+            drawTypesetCanvas(true);
+          };
+          inpSw.addEventListener('input', (e) => setSw(Number(e.target.value)));
+          item.querySelector('.btn-sw-m').addEventListener('click', () => setSw(b.strokeWidth - 0.5));
+          item.querySelector('.btn-sw-p').addEventListener('click', () => setSw(b.strokeWidth + 0.5));
+        } else {
+          const inpRx = item.querySelector('.inp-rx');
+          const valRx = item.querySelector('.val-rx');
+          const setRx = (v) => {
+            b.rx = Math.max(0.5, Math.min(100, Math.round(v * 10) / 10));
+            inpRx.value = b.rx;
+            valRx.textContent = b.rx.toFixed(1);
+            scheduleSaveActivePage();
+            drawTypesetCanvas(true);
+          };
+          inpRx.addEventListener('input', (e) => setRx(Number(e.target.value)));
+          item.querySelector('.btn-rx-m').addEventListener('click', () => setRx(b.rx - 0.5));
+          item.querySelector('.btn-rx-p').addEventListener('click', () => setRx(b.rx + 0.5));
+
+          const inpRy = item.querySelector('.inp-ry');
+          const valRy = item.querySelector('.val-ry');
+          const setRy = (v) => {
+            b.ry = Math.max(0.5, Math.min(100, Math.round(v * 10) / 10));
+            inpRy.value = b.ry;
+            valRy.textContent = b.ry.toFixed(1);
+            scheduleSaveActivePage();
+            drawTypesetCanvas(true);
+          };
+          inpRy.addEventListener('input', (e) => setRy(Number(e.target.value)));
+          item.querySelector('.btn-ry-m').addEventListener('click', () => setRy(b.ry - 0.5));
+          item.querySelector('.btn-ry-p').addEventListener('click', () => setRy(b.ry + 0.5));
+
+          if (b.shape === 'rect') {
+            const inpBr = item.querySelector('.inp-br');
+            const valBr = item.querySelector('.val-br');
+            const setBr = (v) => {
+              b.borderRadius = Math.max(0, Math.min(100, Math.round(v)));
+              inpBr.value = b.borderRadius;
+              valBr.textContent = b.borderRadius + '%';
+              scheduleSaveActivePage();
+              drawTypesetCanvas(true);
+            };
+            inpBr.addEventListener('input', (e) => setBr(Number(e.target.value)));
+            item.querySelector('.btn-br-m').addEventListener('click', () => setBr(b.borderRadius - 5));
+            item.querySelector('.btn-br-p').addEventListener('click', () => setBr(b.borderRadius + 5));
+          }
+        }
+
+        // کشوی چرخش 2D و 3D
+        item.querySelector('.btn-rot-drawer').addEventListener('click', () => {
+          if (app.openRotDrawerBubbleIds.has(b.id)) app.openRotDrawerBubbleIds.delete(b.id);
+          else app.openRotDrawerBubbleIds.add(b.id);
+          renderTypesetBubblesList();
+        });
+
+        const inpR2 = item.querySelector('.inp-r2');
+        const valR2 = item.querySelector('.val-r2');
+        const setR2 = (v) => {
+          b.rot2d = ((Math.round(v) % 360) + 360) % 360;
+          inpR2.value = b.rot2d;
+          valR2.textContent = b.rot2d + '°';
+          scheduleSaveActivePage();
+          drawTypesetCanvas(true);
+        };
+        inpR2.addEventListener('input', (e) => setR2(Number(e.target.value)));
+        item.querySelector('.btn-r2-m').addEventListener('click', () => setR2(b.rot2d - 5));
+        item.querySelector('.btn-r2-p').addEventListener('click', () => setR2(b.rot2d + 5));
+        item.querySelector('.btn-r2-reset').addEventListener('click', () => setR2(0));
+
+        const inpR3 = item.querySelector('.inp-r3');
+        const valR3 = item.querySelector('.val-r3');
+        const setR3 = (v) => {
+          b.rot3d = ((Math.round(v) % 360) + 360) % 360;
+          inpR3.value = b.rot3d;
+          valR3.textContent = b.rot3d + '°';
+          scheduleSaveActivePage();
+          drawTypesetCanvas(true);
+        };
+        inpR3.addEventListener('input', (e) => setR3(Number(e.target.value)));
+        item.querySelector('.btn-r3-m').addEventListener('click', () => setR3(b.rot3d - 5));
+        item.querySelector('.btn-r3-p').addEventListener('click', () => setR3(b.rot3d + 5));
+        item.querySelector('.btn-r3-reset').addEventListener('click', () => setR3(0));
+        item.querySelector('.btn-r3-axis').addEventListener('click', () => {
+          b.rot3dAxis = b.rot3dAxis === 'x' ? 'y' : 'x';
+          scheduleSaveActivePage();
+          renderTypesetBubblesList();
+          drawTypesetCanvas(true);
+        });
+
+        item.querySelector('.inp-sfx').addEventListener('change', (e) => {
+          b.isSfx = e.target.checked;
+          if (b.isSfx) { b.customFont = null; b.vertical = true; }
+          scheduleSaveActivePage();
+          renderTypesetBubblesList();
+          drawTypesetCanvas(true);
+        });
+
+        item.querySelectorAll('.inp-cf').forEach((chk) => {
+          chk.addEventListener('change', (e) => {
+            const slot = e.target.dataset.slot;
+            if (e.target.checked) { b.customFont = slot; b.isSfx = false; }
+            else if (b.customFont === slot) b.customFont = null;
+            scheduleSaveActivePage();
+            renderTypesetBubblesList();
+            drawTypesetCanvas(true);
+          });
+        });
+
+        item.querySelector('.inp-vert').addEventListener('change', (e) => {
+          b.vertical = e.target.checked;
+          scheduleSaveActivePage();
+          drawTypesetCanvas(true);
+        });
+
+        item.querySelector('.btn-del-b').addEventListener('click', () => {
+          page.bubbles.splice(origIdx, 1);
+          app.selectedBubbleId = page.bubbles[0]?.id || null;
+          scheduleSaveActivePage();
+          renderTypesetBubblesList();
+          drawTypesetCanvas(true);
+        });
+
+        container.appendChild(item);
+      });
+    }
+
+    // کشیدن حباب روی بوم تایپ‌ستر
+    function getTypesetPercent(evt) {
+      const rect = typesetCanvas.getBoundingClientRect();
+      const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: ((cx - rect.left) / rect.width) * 100,
+        y: ((cy - rect.top) / rect.height) * 100
+      };
+    }
+
+    function onTypesetDown(evt) {
+      if (evt.touches && evt.touches.length > 1) { app.draggingBubble = null; return; }
+      const page = app.activePages[app.activePageIdx];
+      if (!page) return;
+      const pos = getTypesetPercent(evt);
+      for (let i = page.bubbles.length - 1; i >= 0; i--) {
+        const b = page.bubbles[i];
+        const dx = (pos.x - b.cx) / Math.max(3, b.rx);
+        const dy = (pos.y - b.cy) / Math.max(3, b.ry);
+        if (dx * dx + dy * dy <= 1.45) {
+          app.selectedBubbleId = b.id;
+          if (app.allowSingleDrag) {
+            app.draggingBubble = b;
+            if (evt.cancelable) evt.preventDefault();
+          }
+          renderTypesetBubblesList();
+          drawTypesetCanvas(true);
+          return;
+        }
+      }
+    }
+
+    function onTypesetMove(evt) {
+      if (!app.draggingBubble) return;
+      if (evt.touches && evt.touches.length > 1) { app.draggingBubble = null; return; }
+      if (evt.cancelable) evt.preventDefault();
+      const pos = getTypesetPercent(evt);
+      app.draggingBubble.cx = Math.max(0, Math.min(100, Math.round(pos.x * 10) / 10));
+      app.draggingBubble.cy = Math.max(0, Math.min(100, Math.round(pos.y * 10) / 10));
+      drawTypesetCanvas(true);
+    }
+
+    function onTypesetUp() {
+      if (app.draggingBubble) {
+        app.draggingBubble = null;
+        scheduleSaveActivePage();
+      }
+    }
+
+    typesetCanvas.addEventListener('mousedown', onTypesetDown);
+    window.addEventListener('mousemove', onTypesetMove);
+    window.addEventListener('mouseup', onTypesetUp);
+    typesetCanvas.addEventListener('touchstart', onTypesetDown, { passive: false });
+    window.addEventListener('touchmove', onTypesetMove, { passive: false });
+    window.addEventListener('touchend', onTypesetUp);
+
+    // =========================================================================
+    // 11. موتور خروجی هوشمند (CBZ / ZIP / PDF / عکس‌های جداگانه + فشرده‌سازی)
+    // =========================================================================
+    function canvasToBlobAsync(canvasEl, mime, quality) {
+      return new Promise((resolve) => {
+        canvasEl.toBlob((b) => resolve(b), mime, quality);
+      });
+    }
+
+    async function renderPageToFinalBlob(page, compressCfg) {
+      const hasEdits = (page.strokes && page.strokes.length > 0) || (page.bubbles && page.bubbles.length > 0);
+
+      // اگر هیچ ویرایشی ندارد و فشرده‌سازی خاموش است، عین فایل اصلی بدون افت کیفیت برمی‌گردد
+      if (!hasEdits && !compressCfg.enabled && page.blob) {
+        return { blob: page.blob, ext: page.ext || 'jpg' };
+      }
+
+      // بارگذاری تصویر اصلی صفحه
+      let img = null;
+      let tempUrl = null;
+      if (page.blob) {
+        tempUrl = URL.createObjectURL(page.blob);
+        img = await new Promise((resolve, reject) => {
+          const i = new Image();
+          i.onload = () => resolve(i);
+          i.onerror = () => reject(new Error('خطا در خواندن تصویر'));
+          i.src = tempUrl;
+        });
+      }
+
+      try {
+        renderPageToCanvas(page, img, sharedExportCanvas, { highlightBubbleId: null, showBubbles: true });
+
+        if (compressCfg.enabled) {
+          const origW = sharedExportCanvas.width;
+          const origH = sharedExportCanvas.height;
+          let targetW = origW;
+          let targetH = origH;
+          if (!compressCfg.keepWidth && origW > compressCfg.maxWidth) {
+            const ratio = compressCfg.maxWidth / origW;
+            targetW = Math.max(1, Math.round(origW * ratio));
+            targetH = Math.max(1, Math.round(origH * ratio));
+          }
+          const outC = document.createElement('canvas');
+          outC.width = targetW;
+          outC.height = targetH;
+          const oCtx = outC.getContext('2d');
+          oCtx.fillStyle = '#ffffff';
+          oCtx.fillRect(0, 0, targetW, targetH);
+          oCtx.imageSmoothingEnabled = true;
+          oCtx.imageSmoothingQuality = 'high';
+          oCtx.drawImage(sharedExportCanvas, 0, 0, targetW, targetH);
+
+          if (compressCfg.grayscale) {
+            const imgData = oCtx.getImageData(0, 0, targetW, targetH);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const g = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+              const v = contrastLUT[g];
+              d[i] = v; d[i + 1] = v; d[i + 2] = v;
+            }
+            oCtx.putImageData(imgData, 0, 0);
+          }
+
+          const blob = await canvasToBlobAsync(outC, 'image/jpeg', compressCfg.quality / 100);
+          outC.width = 1; outC.height = 1;
+          return { blob, ext: 'jpg' };
+        }
+
+        // خروجی با کیفیت اصلی متناسب با فرمت ورودی
+        const ext = (page.ext || 'jpg').toLowerCase();
+        if (ext === 'png') {
+          const blob = await canvasToBlobAsync(sharedExportCanvas, 'image/png');
+          return { blob, ext: 'png' };
+        }
+        const mime = ext === 'webp' ? 'image/webp' : 'image/jpeg';
+        const targetBytes = page.size || 0;
+        if (targetBytes > 0) {
+          let lo = 0.55, hi = 0.95;
+          let best = await canvasToBlobAsync(sharedExportCanvas, mime, 0.88);
+          let bestDiff = Math.abs(best.size - targetBytes);
+          if (best.size > targetBytes) hi = 0.88; else lo = 0.88;
+          for (let step = 0; step < 4; step++) {
+            const mid = (lo + hi) / 2;
+            const cand = await canvasToBlobAsync(sharedExportCanvas, mime, mid);
+            const diff = Math.abs(cand.size - targetBytes);
+            if (diff < bestDiff) { bestDiff = diff; best = cand; }
+            if (cand.size > targetBytes) hi = mid; else lo = mid;
+          }
+          return { blob: best, ext: ext === 'webp' ? 'webp' : 'jpg' };
+        }
+        const blob = await canvasToBlobAsync(sharedExportCanvas, mime, 0.9);
+        return { blob, ext: ext === 'webp' ? 'webp' : 'jpg' };
+      } finally {
+        if (tempUrl) URL.revokeObjectURL(tempUrl);
+        sharedExportCanvas.width = 1;
+        sharedExportCanvas.height = 1;
+      }
+    }
+
+    async function triggerDownloadBlob(blob, filename) {
+      if (!blob) return null;
+      if (window.SHsetNative && typeof window.SHsetNative.startSave === 'function') {
+        const lower = String(filename || '').toLowerCase();
+        const isImage = /\.(jpg|jpeg|png|webp)$/.test(lower);
+        let mime = blob.type || 'application/octet-stream';
+        if (lower.endsWith('.cbz')) mime = 'application/octet-stream';
+        else if (lower.endsWith('.zip')) mime = 'application/zip';
+        else if (lower.endsWith('.pdf')) mime = 'application/pdf';
+        else if (lower.endsWith('.png')) mime = 'image/png';
+        else if (lower.endsWith('.webp')) mime = 'image/webp';
+        else if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) mime = 'image/jpeg';
+
+        const handle = window.SHsetNative.startSave(filename, mime, isImage);
+        if (!handle || String(handle).startsWith('ERR:')) {
+          throw new Error(String(handle || 'خطا در شروع ذخیره'));
+        }
+        try {
+          const buf = await blob.arrayBuffer();
+          const u8 = new Uint8Array(buf);
+          const CHUNK = 384 * 1024; // 384KB (ضریب ۳ برای تبدیل تمیز Base64 و مصرف کم رم)
+          for (let off = 0; off < u8.length; off += CHUNK) {
+            const slice = u8.subarray(off, Math.min(u8.length, off + CHUNK));
+            const b64 = arrayBufferToBase64(slice.buffer.slice(slice.byteOffset, slice.byteOffset + slice.byteLength));
+            const res = window.SHsetNative.writeChunk(handle, b64);
+            if (res !== 'OK') throw new Error(res || 'خطا در نوشتن فایل');
+            if (off % (CHUNK * 4) === 0) await yieldUI();
+          }
+          const fin = window.SHsetNative.finishSave(handle);
+          if (fin && String(fin).startsWith('OK:')) {
+            return String(fin).slice(3);
+          }
+          throw new Error(fin || 'خطا در تکمیل ذخیره');
+        } catch (err) {
+          try { window.SHsetNative.abortSave(handle); } catch (_) {}
+          throw err;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return filename;
+    }
+
+    async function downloadSinglePage(pageIdx) {
+      const page = app.activePages[pageIdx];
+      if (!page) return;
+      setLoading(true, 'در حال ذخیره تصویر...', '', 60);
+      try {
+        const { blob, ext } = await renderPageToFinalBlob(page, { enabled: false });
+        const outName = computePageOutputName(app.activeProject, page, pageIdx, ext);
+        const savedPath = await triggerDownloadBlob(blob, outName);
+        showToast(window.SHsetNative ? `در گالری ذخیره شد: ${savedPath}` : `${outName} ذخیره شد.`, 'ok');
+      } catch (e) {
+        console.error(e);
+        showToast('خطا در ذخیره تصویر خروجی.', 'err');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function openExportModal(defaultScope = 'all') {
+      if (!app.activeProject || app.activePages.length === 0) {
+        showToast('این پوشه هنوز صفحه‌ای برای خروجی ندارد.', 'warn');
+        return;
+      }
+      document.getElementById('lblExpTitle').textContent = `📥 خروجی «${app.activeProject.name}»`;
+      document.getElementById('lblExpStats').textContent = `${app.activePages.length} صفحه آماده ذخیره`;
+      document.getElementById('inpExpFilename').value = sanitizePart(app.activeProject.name) || 'manga';
+      document.getElementById('inpExpRangeStart').value = 1;
+      document.getElementById('inpExpRangeStart').max = app.activePages.length;
+      document.getElementById('inpExpRangeEnd').value = app.activePages.length;
+      document.getElementById('inpExpRangeEnd').max = app.activePages.length;
+
+      const hasSelected = app.selectedPageIds.size > 0;
+      document.getElementById('lblScopeSelectedWrap').classList.toggle('hidden', !hasSelected);
+      document.getElementById('lblScopeSelectedText').textContent = `صفحات انتخابی (${app.selectedPageIds.size})`;
+
+      const scopeVal = (defaultScope === 'selected' && hasSelected) ? 'selected' : 'all';
+      document.querySelector(`input[name="expScope"][value="${scopeVal}"]`).checked = true;
+      document.getElementById('expRangeBox').classList.add('hidden');
+
+      document.getElementById('chkExpCompress').checked = false;
+      document.getElementById('expCompressOptions').classList.add('hidden');
+      document.getElementById('lblExpCompHint').textContent = 'کیفیت اصلی';
+      document.getElementById('expProgressBox').classList.add('hidden');
+      document.getElementById('expButtonsFoot').classList.remove('hidden');
+
+      document.getElementById('modalExport').classList.remove('hidden');
+    }
+
+    function getPagesForExport() {
+      const scope = document.querySelector('input[name="expScope"]:checked')?.value || 'all';
+      if (scope === 'selected' && app.selectedPageIds.size > 0) {
+        return app.activePages
+          .map((p, idx) => ({ page: p, idx }))
+          .filter((x) => app.selectedPageIds.has(x.page.id));
+      }
+      if (scope === 'range') {
+        const s = Math.max(1, Number(document.getElementById('inpExpRangeStart').value) || 1);
+        const e = Math.min(app.activePages.length, Number(document.getElementById('inpExpRangeEnd').value) || app.activePages.length);
+        const start = Math.min(s, e) - 1;
+        const end = Math.max(s, e);
+        return app.activePages.slice(start, end).map((p, i) => ({ page: p, idx: start + i }));
+      }
+      return app.activePages.map((p, idx) => ({ page: p, idx }));
+    }
+
+    async function runExport(format) {
+      if (app.exporting) return;
+      const items = getPagesForExport();
+      if (items.length === 0) {
+        showToast('صفحه‌ای در محدوده انتخابی نیست.', 'warn');
+        return;
+      }
+      if ((format === 'cbz' || format === 'zip') && typeof JSZip === 'undefined') {
+        showToast('ابزار ساخت ZIP بارگذاری نشده (اتصال اینترنت را بررسی کن).', 'err');
+        return;
+      }
+      if (format === 'pdf' && typeof PDFLib === 'undefined') {
+        showToast('ابزار ساخت PDF بارگذاری نشده (اتصال اینترنت را بررسی کن).', 'err');
+        return;
+      }
+
+      const compEnabled = document.getElementById('chkExpCompress').checked;
+      const compressCfg = {
+        enabled: compEnabled,
+        quality: app.expCustomQuality,
+        maxWidth: app.expCustomWidth,
+        keepWidth: app.expKeepWidth,
+        grayscale: app.expGrayscale
+      };
+
+      const baseFileName = sanitizePart(document.getElementById('inpExpFilename').value) || 'output';
+      app.exporting = true;
+      app.exportCancel = false;
+      document.getElementById('expButtonsFoot').classList.add('hidden');
+      document.getElementById('expProgressBox').classList.remove('hidden');
+
+      const setProg = (pct, status, meta) => {
+        document.getElementById('barExpProg').style.width = pct + '%';
+        document.getElementById('lblExpProgPct').textContent = pct + '%';
+        document.getElementById('lblExpProgStatus').textContent = status;
+        document.getElementById('lblExpProgMeta').textContent = meta;
+      };
+
+      try {
+        if (format === 'images') {
+          for (let i = 0; i < items.length; i++) {
+            if (app.exportCancel) throw new Error('CANCELLED');
+            const { page, idx } = items[i];
+            const { blob, ext } = await renderPageToFinalBlob(page, compressCfg);
+            const name = computePageOutputName(app.activeProject, page, idx, ext);
+            setProg(Math.round(((i + 1) / items.length) * 100), `در حال ذخیره: ${name}`, `${i + 1} از ${items.length}`);
+            await triggerDownloadBlob(blob, name);
+            if (!window.SHsetNative) await new Promise((r) => setTimeout(r, 320));
+          }
+          showToast(window.SHsetNative ? `${items.length} تصویر در گالری (Pictures/SHset) ذخیره شد.` : `${items.length} تصویر با موفقیت ذخیره شد.`, 'ok');
+        } else if (format === 'cbz' || format === 'zip') {
+          const zip = new JSZip();
+          const usedNames = new Set();
+          for (let i = 0; i < items.length; i++) {
+            if (app.exportCancel) throw new Error('CANCELLED');
+            const { page, idx } = items[i];
+            const { blob, ext } = await renderPageToFinalBlob(page, compressCfg);
+            let name = computePageOutputName(app.activeProject, page, idx, ext);
+            if (usedNames.has(name.toLowerCase())) {
+              name = name.replace(/(\.[^.]+)$/, `_${i + 1}$1`);
+            }
+            usedNames.add(name.toLowerCase());
+            zip.file(name, blob, { compression: 'STORE' });
+            const pct = Math.round(((i + 1) / items.length) * 85);
+            setProg(pct, `پردازش صفحه: ${name}`, `${i + 1} از ${items.length}`);
+            await yieldUI();
+          }
+          if (app.exportCancel) throw new Error('CANCELLED');
+          setProg(90, `در حال بسته‌بندی ${format.toUpperCase()}...`, `${items.length} صفحه`);
+          const finalBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+          setProg(97, 'در حال ذخیره روی حافظه گوشی...', formatBytes(finalBlob.size));
+          const savedPath = await triggerDownloadBlob(finalBlob, `${baseFileName}.${format}`);
+          showToast(window.SHsetNative ? `ذخیره شد در ${savedPath} (${formatBytes(finalBlob.size)})` : `فایل ${baseFileName}.${format} (${formatBytes(finalBlob.size)}) ذخیره شد.`, 'ok');
+        } else if (format === 'pdf') {
+          const pdfDoc = await PDFLib.PDFDocument.create();
+          for (let i = 0; i < items.length; i++) {
+            if (app.exportCancel) throw new Error('CANCELLED');
+            const { page, idx } = items[i];
+            const { blob, ext } = await renderPageToFinalBlob(page, compressCfg);
+            let bytes = new Uint8Array(await blob.arrayBuffer());
+            let embedded = null;
+
+            if (ext === 'png') {
+              try { embedded = await pdfDoc.embedPng(bytes); } catch (_) {}
+            } else if (ext === 'jpg' || ext === 'jpeg') {
+              try { embedded = await pdfDoc.embedJpg(bytes); } catch (_) {}
+            }
+            if (!embedded) {
+              // تبدیل ایمن WebP یا هر فرمت خاص به JPEG برای تعبیه در PDF
+              const jpgRes = await renderPageToFinalBlob(page, { enabled: true, quality: 92, keepWidth: true, maxWidth: 9999, grayscale: false });
+              const jpgBytes = new Uint8Array(await jpgRes.blob.arrayBuffer());
+              embedded = await pdfDoc.embedJpg(jpgBytes);
+            }
+            const pdfPage = pdfDoc.addPage([embedded.width, embedded.height]);
+            pdfPage.drawImage(embedded, { x: 0, y: 0, width: embedded.width, height: embedded.height });
+            const pct = Math.round(((i + 1) / items.length) * 90);
+            setProg(pct, `افزودن صفحه ${idx + 1} به PDF...`, `${i + 1} از ${items.length}`);
+            await yieldUI();
+          }
+          if (app.exportCancel) throw new Error('CANCELLED');
+          setProg(96, 'در حال ساخت فایل نهایی PDF...', `${items.length} صفحه`);
+          const pdfBytes = await pdfDoc.save();
+          const finalBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+          setProg(98, 'در حال ذخیره PDF روی حافظه گوشی...', formatBytes(finalBlob.size));
+          const savedPath = await triggerDownloadBlob(finalBlob, `${baseFileName}.pdf`);
+          showToast(window.SHsetNative ? `ذخیره شد در ${savedPath} (${formatBytes(finalBlob.size)})` : `فایل ${baseFileName}.pdf (${formatBytes(finalBlob.size)}) ذخیره شد.`, 'ok');
+        }
+      } catch (err) {
+        if (err && err.message === 'CANCELLED') showToast('عملیات لغو شد.', 'warn');
+        else {
+          console.error(err);
+          showToast('خطا در ساخت فایل خروجی.', 'err');
+        }
+      } finally {
+        app.exporting = false;
+        app.exportCancel = false;
+        document.getElementById('expProgressBox').classList.add('hidden');
+        document.getElementById('expButtonsFoot').classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 12. اتصال رویدادهای رابط کاربری
+    // =========================================================================
+    function bindEvents() {
+      // بستن مودال‌ها
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.closeModal).classList.add('hidden');
+        });
+      });
+      ['modalNewProject', 'modalPageAction', 'modalFonts'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', (e) => { if (e.target === el) el.classList.add('hidden'); });
+      });
+
+      // دیالوگ تایید / نام
+      document.getElementById('btnDialogOk').addEventListener('click', () => closeDialog(true));
+      document.getElementById('btnDialogCancel').addEventListener('click', () => closeDialog(false));
+      document.getElementById('btnDialogClose').addEventListener('click', () => closeDialog(false));
+
+      // فونت‌ها
+      const openFonts = () => document.getElementById('modalFonts').classList.remove('hidden');
+      document.getElementById('btnOpenFontsGlobal').addEventListener('click', openFonts);
+      document.getElementById('btnFolderFontsShortcut').addEventListener('click', openFonts);
+      document.querySelectorAll('[data-font-slot]').forEach((inp) => {
+        inp.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) handleFontUpload(file, inp.dataset.fontSlot);
+          e.target.value = '';
+        });
+      });
+
+      // ساخت پروژه جدید از صفحه خانه
+      document.getElementById('btnNewProjectModal').addEventListener('click', () => {
+        document.getElementById('inpNewProjectName').value = '';
+        document.getElementById('modalNewProject').classList.remove('hidden');
+      });
+      document.getElementById('btnEmptyNewImages').addEventListener('click', () => {
+        app.pendingProjectName = '';
+        document.getElementById('inpNewProjectImages').click();
+      });
+      document.getElementById('btnEmptyNewZip').addEventListener('click', () => {
+        app.pendingProjectName = '';
+        document.getElementById('inpNewProjectZip').click();
+      });
+      document.getElementById('btnCreateFromImages').addEventListener('click', () => {
+        app.pendingProjectName = document.getElementById('inpNewProjectName').value.trim();
+        document.getElementById('modalNewProject').classList.add('hidden');
+        document.getElementById('inpNewProjectImages').click();
+      });
+      document.getElementById('btnCreateFromZip').addEventListener('click', () => {
+        app.pendingProjectName = document.getElementById('inpNewProjectName').value.trim();
+        document.getElementById('modalNewProject').classList.add('hidden');
+        document.getElementById('inpNewProjectZip').click();
+      });
+      document.getElementById('btnCreateEmptyProject').addEventListener('click', async () => {
+        const name = document.getElementById('inpNewProjectName').value.trim();
+        document.getElementById('modalNewProject').classList.add('hidden');
+        const proj = await createProject(name);
+        await openProject(proj.id);
+      });
+
+      document.getElementById('inpNewProjectImages').addEventListener('change', async (e) => {
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
+        const proj = await createProject(app.pendingProjectName);
+        await importImagesToProject(proj, files);
+        e.target.value = '';
+        await openProject(proj.id);
+      });
+
+      document.getElementById('inpNewProjectZip').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+        let defaultName = app.pendingProjectName;
+        if (!defaultName && files.length === 1 && /\.(zip|cbz)$/i.test(files[0].name)) {
+          defaultName = splitFilename(files[0].name).baseName;
+        }
+        const proj = await createProject(defaultName);
+        await importMixedFilesToProject(proj, files);
+        e.target.value = '';
+        await openProject(proj.id);
+      });
+
+      // داخل پوشه
+      document.getElementById('btnBackToHome').addEventListener('click', () => renderHomeScreen());
+      document.getElementById('folderTitleDisplay').addEventListener('click', async () => {
+        if (!app.activeProject) return;
+        const newName = await openDialog({
+          title: 'تغییر نام پوشه',
+          message: 'نام جدید پوشه را بنویس:',
+          isPrompt: true,
+          defaultValue: app.activeProject.name
+        });
+        if (newName && newName.trim()) {
+          app.activeProject.name = newName.trim();
+          await dbPutProject(app.activeProject);
+          renderFolderScreen();
+        }
+      });
+
+      document.getElementById('btnFolderAddImages').addEventListener('click', () => document.getElementById('inpAddFolderImages').click());
+      document.getElementById('btnFolderEmptyImages').addEventListener('click', () => document.getElementById('inpAddFolderImages').click());
+      document.getElementById('btnFolderAddZip').addEventListener('click', () => document.getElementById('inpAddFolderZip').click());
+      document.getElementById('btnFolderEmptyZip').addEventListener('click', () => document.getElementById('inpAddFolderZip').click());
+
+      document.getElementById('inpAddFolderImages').addEventListener('change', async (e) => {
+        if (e.target.files?.length) {
+          await importImagesToProject(app.activeProject, e.target.files);
+          await reloadActivePages();
+          renderFolderScreen();
+        }
+        e.target.value = '';
+      });
+      document.getElementById('inpAddFolderZip').addEventListener('change', async (e) => {
+        if (e.target.files?.length) {
+          await importMixedFilesToProject(app.activeProject, e.target.files);
+          await reloadActivePages();
+          renderFolderScreen();
+        }
+        e.target.value = '';
+      });
+
+      // پنل ترجمه و مختصات پوشه
+      document.getElementById('btnToggleCoordsBox').addEventListener('click', () => {
+        document.getElementById('folderCoordsBox').classList.toggle('hidden');
+      });
+      document.getElementById('btnCloseCoordsBox').addEventListener('click', () => {
+        document.getElementById('folderCoordsBox').classList.add('hidden');
+      });
+      document.getElementById('btnApplyProjectCoords').addEventListener('click', async () => {
+        const status = document.getElementById('lblCoordsStatus');
+        try {
+          const res = await applyCoordsToActiveProject(document.getElementById('txtProjectCoords').value);
+          status.style.color = '#34d399';
+          status.textContent = `✅ ${res.pageCount} صفحه و ${res.bubbleCount} حباب اعمال شد.`;
+          showToast('ترجمه و مختصات روی صفحات پوشه اعمال شد.', 'ok');
+        } catch (err) {
+          status.style.color = '#f87171';
+          status.textContent = '❌ ' + err.message;
+        }
+      });
+      document.getElementById('btnCopyProjectCoords').addEventListener('click', () => {
+        const data = app.activePages.map((p, idx) => ({
+          id: String(idx + 1).padStart(3, '0'),
+          bubbles: p.bubbles || []
+        }));
+        const txt = document.getElementById('txtProjectCoords');
+        txt.value = JSON.stringify(data, null, 2);
+        txt.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        showToast('کد مختصات این پوشه کپی شد.', 'ok');
+      });
+      document.getElementById('btnClearProjectBubbles').addEventListener('click', async () => {
+        const ok = await openDialog({
+          title: 'پاک کردن همه حباب‌ها',
+          message: 'همه حباب‌ها و متن‌های این پوشه پاک شوند؟ (عکس‌ها و خطوط قلم دست‌نخورده می‌مانند)',
+          okText: 'بله، پاک کن',
+          okDanger: true
+        });
+        if (!ok) return;
+        for (const p of app.activePages) {
+          p.bubbles = [];
+          await dbPutPage(p);
+        }
+        renderFolderScreen();
+        showToast('تمام حباب‌های این پوشه پاک شدند.', 'ok');
+      });
+
+      // پنل نام‌گذاری خروجی
+      document.getElementById('btnToggleNamingBox').addEventListener('click', () => {
+        document.getElementById('folderNamingBox').classList.toggle('hidden');
+      });
+      document.getElementById('inpNamingPrefix').addEventListener('input', async (e) => {
+        app.activeProject.prefix = e.target.value;
+        await dbPutProject(app.activeProject);
+        renderFolderScreen();
+      });
+      document.getElementById('inpNamingSuffix').addEventListener('input', async (e) => {
+        app.activeProject.suffix = e.target.value;
+        await dbPutProject(app.activeProject);
+        renderFolderScreen();
+      });
+      document.querySelectorAll('.pad-opt-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          app.activeProject.padLength = Number(btn.dataset.pad);
+          await dbPutProject(app.activeProject);
+          renderFolderScreen();
+        });
+      });
+      document.getElementById('chkStartZero').addEventListener('change', async (e) => {
+        app.activeProject.startZero = e.target.checked;
+        await dbPutProject(app.activeProject);
+        renderFolderScreen();
+      });
+
+      // انتخاب چندتایی صفحات
+      document.getElementById('btnToggleSelectMode').addEventListener('click', () => {
+        app.selectMode = !app.selectMode;
+        if (!app.selectMode) app.selectedPageIds.clear();
+        renderFolderScreen();
+      });
+      document.getElementById('btnCancelSelectMode').addEventListener('click', () => {
+        app.selectMode = false;
+        app.selectedPageIds.clear();
+        renderFolderScreen();
+      });
+      document.getElementById('btnSelectAllPages').addEventListener('click', () => {
+        if (app.selectedPageIds.size === app.activePages.length) app.selectedPageIds.clear();
+        else app.activePages.forEach((p) => app.selectedPageIds.add(p.id));
+        renderFolderScreen();
+      });
+      document.getElementById('btnExportSelectedPages').addEventListener('click', () => {
+        if (app.selectedPageIds.size === 0) return showToast('ابتدا چند صفحه را انتخاب کن.', 'warn');
+        openExportModal('selected');
+      });
+      document.getElementById('btnSplitSelectedToNew').addEventListener('click', async () => {
+        if (app.selectedPageIds.size === 0) return showToast('ابتدا چند صفحه را انتخاب کن.', 'warn');
+        await splitPagesToNewProject(Array.from(app.selectedPageIds), 'بخش جداشده');
+      });
+      document.getElementById('btnDeleteSelectedPages').addEventListener('click', async () => {
+        if (app.selectedPageIds.size === 0) return;
+        const ok = await openDialog({
+          title: 'حذف صفحات انتخابی',
+          message: `${app.selectedPageIds.size} صفحه انتخاب‌شده برای همیشه حذف شوند؟`,
+          okText: 'بله، حذف کن',
+          okDanger: true
+        });
+        if (!ok) return;
+        for (const id of app.selectedPageIds) await dbDeletePage(id);
+        app.activeProject.pageOrder = app.activeProject.pageOrder.filter((id) => !app.selectedPageIds.has(id));
+        await dbPutProject(app.activeProject);
+        app.selectedPageIds.clear();
+        app.selectMode = false;
+        await reloadActivePages();
+        renderFolderScreen();
+        showToast('صفحات انتخابی حذف شدند.', 'ok');
+      });
+
+      // منوی عملیات صفحه (دو گزینه اصلی ویرایش / تایپ + ابزارها)
+      document.getElementById('btnActOpenClean').addEventListener('click', () => {
+        document.getElementById('modalPageAction').classList.add('hidden');
+        openCleanEditor(app.activePageIdx);
+      });
+      document.getElementById('btnActOpenType').addEventListener('click', () => {
+        document.getElementById('modalPageAction').classList.add('hidden');
+        openTypesetEditor(app.activePageIdx);
+      });
+      document.getElementById('btnActDownloadSingle').addEventListener('click', () => {
+        document.getElementById('modalPageAction').classList.add('hidden');
+        downloadSinglePage(app.activePageIdx);
+      });
+      document.getElementById('btnActReplace').addEventListener('click', () => {
+        document.getElementById('modalPageAction').classList.add('hidden');
+        document.getElementById('inpReplacePage').click();
+      });
+      document.getElementById('inpReplacePage').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        const page = app.activePages[app.activePageIdx];
+        if (!file || !page) return;
+        const info = splitFilename(file.name);
+        const thumb = await createThumbnail(file);
+        page.origName = info.nameOnly;
+        page.ext = info.ext;
+        page.mime = file.type || getMimeFromExt(info.ext);
+        page.size = file.size;
+        page.width = thumb.width;
+        page.height = thumb.height;
+        page.thumbDataUrl = thumb.thumbDataUrl;
+        page.blob = file;
+        if (app.currentLoadedPageId === page.id) app.currentLoadedPageId = null;
+        await dbPutPage(page);
+        e.target.value = '';
+        renderFolderScreen();
+        showToast('تصویر این صفحه جایگزین شد.', 'ok');
+      });
+
+      const swapPageOrder = async (delta) => {
+        const i = app.activePageIdx;
+        const j = i + delta;
+        if (j < 0 || j >= app.activeProject.pageOrder.length) return;
+        const arr = app.activeProject.pageOrder;
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+        await dbPutProject(app.activeProject);
+        await reloadActivePages();
+        document.getElementById('modalPageAction').classList.add('hidden');
+        renderFolderScreen();
+      };
+      document.getElementById('btnActMoveUp').addEventListener('click', () => swapPageOrder(-1));
+      document.getElementById('btnActMoveDown').addEventListener('click', () => swapPageOrder(1));
+
+      document.getElementById('btnActSplitUp').addEventListener('click', async () => {
+        document.getElementById('modalPageAction').classList.add('hidden');
+        const ids = app.activePages.slice(0, app.activePageIdx + 1).map((p) => p.id);
+        await splitPagesToNewProject(ids, 'بخش اول');
+      });
+      document.getElementById('btnActSplitDown').addEventListener('click', async () => {
+        document.getElementById('modalPageAction').classList.add('hidden');
+        const ids = app.activePages.slice(app.activePageIdx).map((p) => p.id);
+        await splitPagesToNewProject(ids, 'بخش دوم');
+      });
+      document.getElementById('btnActSaveManualName').addEventListener('click', async () => {
+        const page = app.activePages[app.activePageIdx];
+        if (!page) return;
+        const val = sanitizePart(document.getElementById('inpActManualName').value);
+        page.manualStem = val || null;
+        await dbPutPage(page);
+        document.getElementById('modalPageAction').classList.add('hidden');
+        renderFolderScreen();
+        showToast('نام خروجی صفحه ذخیره شد.', 'ok');
+      });
+      document.getElementById('btnActDeletePage').addEventListener('click', async () => {
+        const page = app.activePages[app.activePageIdx];
+        if (!page) return;
+        document.getElementById('modalPageAction').classList.add('hidden');
+        const ok = await openDialog({
+          title: 'حذف صفحه',
+          message: `صفحه شماره ${app.activePageIdx + 1} از پوشه حذف شود؟`,
+          okText: 'بله، حذف کن',
+          okDanger: true
+        });
+        if (!ok) return;
+        await dbDeletePage(page.id);
+        app.activeProject.pageOrder = app.activeProject.pageOrder.filter((id) => id !== page.id);
+        await dbPutProject(app.activeProject);
+        await reloadActivePages();
+        renderFolderScreen();
+        showToast('صفحه حذف شد.', 'ok');
+      });
+
+      // کنترل‌های ویرایشگر تصویر (بخش ویرایش)
+      document.getElementById('btnCleanBack').addEventListener('click', () => renderFolderScreen());
+      document.getElementById('btnCleanSwitchToType').addEventListener('click', () => openTypesetEditor(app.activePageIdx));
+      document.getElementById('btnCleanPrevPage').addEventListener('click', () => openCleanEditor(app.activePageIdx - 1));
+      document.getElementById('btnCleanNextPage').addEventListener('click', () => openCleanEditor(app.activePageIdx + 1));
+      document.getElementById('btnCleanResetView').addEventListener('click', () => fitCleanCanvasToViewport());
+      document.getElementById('btnCleanToggleBubbles').addEventListener('click', () => {
+        app.cleanShowBubbles = !app.cleanShowBubbles;
+        document.getElementById('btnCleanToggleBubbles').style.opacity = app.cleanShowBubbles ? '1' : '0.45';
+        redrawCleanCanvas();
+      });
+
+      document.getElementById('btnToolPen').addEventListener('click', () => setCleanTool('pen'));
+      document.getElementById('btnToolEraser').addEventListener('click', () => setCleanTool('eraser'));
+      document.getElementById('btnToolEyedropper').addEventListener('click', () => setCleanTool('eyedropper'));
+      document.getElementById('btnToolPan').addEventListener('click', () => setCleanTool('pan'));
+
+      document.querySelectorAll('.color-swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setCleanColor(btn.dataset.color);
+          setCleanTool('pen');
+        });
+      });
+
+      const rngBrush = document.getElementById('rngBrushSize');
+      const setBrushSize = (val, previewMode = 'none') => {
+        app.cleanSize = Math.max(2, Math.min(250, Math.round(val)));
+        rngBrush.value = app.cleanSize;
+        document.getElementById('lblBrushSize').textContent = app.cleanSize;
+        if (previewMode === 'hold') showBrushSizePreview(0);
+        else if (previewMode === 'pulse') showBrushSizePreview(850);
+      };
+      rngBrush.addEventListener('pointerdown', () => showBrushSizePreview(0));
+      rngBrush.addEventListener('touchstart', () => showBrushSizePreview(0), { passive: true });
+      rngBrush.addEventListener('input', (e) => setBrushSize(Number(e.target.value), 'hold'));
+      rngBrush.addEventListener('change', () => hideBrushSizePreview(350));
+      rngBrush.addEventListener('pointerup', () => hideBrushSizePreview(350));
+      rngBrush.addEventListener('touchend', () => hideBrushSizePreview(350));
+      rngBrush.addEventListener('pointercancel', () => hideBrushSizePreview(200));
+      document.getElementById('btnBrushMinus').addEventListener('click', () => setBrushSize(app.cleanSize - 4, 'pulse'));
+      document.getElementById('btnBrushPlus').addEventListener('click', () => setBrushSize(app.cleanSize + 4, 'pulse'));
+
+      document.getElementById('btnCleanUndo').addEventListener('click', async () => {
+        const page = app.activePages[app.activePageIdx];
+        if (!page || !page.strokes || page.strokes.length === 0) return;
+        app.cleanRedoStack.push(page.strokes.pop());
+        await dbPutPage(page);
+        redrawCleanCanvas();
+      });
+      document.getElementById('btnCleanRedo').addEventListener('click', async () => {
+        const page = app.activePages[app.activePageIdx];
+        if (!page || app.cleanRedoStack.length === 0) return;
+        page.strokes.push(app.cleanRedoStack.pop());
+        await dbPutPage(page);
+        redrawCleanCanvas();
+      });
+      document.getElementById('btnCleanClearStrokes').addEventListener('click', async () => {
+        const page = app.activePages[app.activePageIdx];
+        if (!page || !page.strokes || page.strokes.length === 0) return;
+        const ok = await openDialog({
+          title: 'پاک کردن خطوط این صفحه',
+          message: 'همه خطوط قلمِ کشیده‌شده روی این صفحه پاک شوند؟',
+          okText: 'پاک کن',
+          okDanger: true
+        });
+        if (!ok) return;
+        page.strokes = [];
+        app.cleanRedoStack = [];
+        await dbPutPage(page);
+        redrawCleanCanvas();
+      });
+
+      // کنترل‌های تایپ‌ستر (بخش تایپ)
+      document.getElementById('btnTypeBack').addEventListener('click', () => renderFolderScreen());
+      document.getElementById('btnTypeSwitchToClean').addEventListener('click', () => openCleanEditor(app.activePageIdx));
+      document.getElementById('btnTypePrevPage').addEventListener('click', () => openTypesetEditor(app.activePageIdx - 1));
+      document.getElementById('btnTypeNextPage').addEventListener('click', () => openTypesetEditor(app.activePageIdx + 1));
+      document.getElementById('btnTypeDownloadSingle').addEventListener('click', () => downloadSinglePage(app.activePageIdx));
+
+      document.getElementById('btnTypeZoomIn').addEventListener('click', () => applyTypesetZoom(app.typesetZoom + 50));
+      document.getElementById('btnTypeZoomOut').addEventListener('click', () => applyTypesetZoom(app.typesetZoom - 50));
+      document.getElementById('btnTypeZoomReset').addEventListener('click', () => applyTypesetZoom(100));
+      document.getElementById('chkTouchDrag').addEventListener('change', (e) => { app.allowSingleDrag = e.target.checked; });
+
+      const shiftAllFonts = (delta) => {
+        const page = app.activePages[app.activePageIdx];
+        if (!page || !page.bubbles.length) return;
+        page.bubbles.forEach((b) => {
+          b.fontSize = Math.max(8, Math.min(220, Math.round((Number(b.fontSize) || 24) + delta)));
+        });
+        scheduleSaveActivePage();
+        renderTypesetBubblesList();
+        drawTypesetCanvas(true);
+      };
+      document.getElementById('btnPageFontMinus').addEventListener('click', () => shiftAllFonts(-2));
+      document.getElementById('btnPageFontPlus').addEventListener('click', () => shiftAllFonts(2));
+      document.getElementById('rngPageFont').addEventListener('input', (e) => {
+        const page = app.activePages[app.activePageIdx];
+        if (!page || !page.bubbles.length) return;
+        const target = Number(e.target.value);
+        const curAvg = Math.round(page.bubbles.reduce((s, b) => s + (Number(b.fontSize) || 24), 0) / page.bubbles.length);
+        shiftAllFonts(target - curAvg);
+      });
+
+      document.getElementById('btnAddBubble').addEventListener('click', () => {
+        const page = app.activePages[app.activePageIdx];
+        if (!page) return;
+        const nb = normalizeBubble({ cx: 50, cy: 50, rx: 10, ry: 6, fontSize: 24, fa: 'متن جدید' }, page.id, page.bubbles.length);
+        page.bubbles.push(nb);
+        app.selectedBubbleId = nb.id;
+        scheduleSaveActivePage();
+        renderTypesetBubblesList();
+        drawTypesetCanvas(true);
+      });
+
+      // کنترل‌های مودال خروجی
+      document.getElementById('btnOpenFolderExport').addEventListener('click', () => openExportModal('all'));
+      document.getElementById('btnCloseExportModal').addEventListener('click', () => {
+        if (app.exporting) return showToast('ابتدا عملیات در حال اجرا را لغو کن.', 'warn');
+        document.getElementById('modalExport').classList.add('hidden');
+      });
+      document.querySelectorAll('input[name="expScope"]').forEach((r) => {
+        r.addEventListener('change', (e) => {
+          document.getElementById('expRangeBox').classList.toggle('hidden', e.target.value !== 'range');
+        });
+      });
+
+      const syncExpCompUI = () => {
+        document.getElementById('rngExpQuality').value = app.expCustomQuality;
+        document.getElementById('lblExpQuality').textContent = app.expCustomQuality + '%';
+        document.getElementById('rngExpWidth').value = app.expCustomWidth;
+        document.getElementById('rngExpWidth').disabled = app.expKeepWidth;
+        document.getElementById('lblExpWidth').textContent = app.expKeepWidth ? 'عرض اصلی' : app.expCustomWidth + 'px';
+        document.getElementById('chkExpKeepWidth').checked = app.expKeepWidth;
+        document.getElementById('chkExpGrayscale').checked = app.expGrayscale;
+        document.querySelectorAll('.preset-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.preset === app.expPreset);
+        });
+      };
+
+      document.getElementById('chkExpCompress').addEventListener('change', (e) => {
+        const on = e.target.checked;
+        document.getElementById('expCompressOptions').classList.toggle('hidden', !on);
+        document.getElementById('lblExpCompHint').textContent = on ? 'فشرده‌سازی فعال' : 'کیفیت اصلی';
+        if (on) syncExpCompUI();
+      });
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = COMPRESSION_PRESETS[btn.dataset.preset];
+          if (!p) return;
+          app.expPreset = btn.dataset.preset;
+          app.expCustomQuality = p.quality;
+          app.expCustomWidth = p.maxWidth;
+          app.expKeepWidth = false;
+          app.expGrayscale = p.grayscale;
+          syncExpCompUI();
+        });
+      });
+      document.getElementById('rngExpQuality').addEventListener('input', (e) => {
+        app.expPreset = 'custom';
+        app.expCustomQuality = Number(e.target.value);
+        syncExpCompUI();
+      });
+      document.getElementById('rngExpWidth').addEventListener('input', (e) => {
+        app.expPreset = 'custom';
+        app.expCustomWidth = Number(e.target.value);
+        syncExpCompUI();
+      });
+      document.getElementById('chkExpKeepWidth').addEventListener('change', (e) => {
+        app.expPreset = 'custom';
+        app.expKeepWidth = e.target.checked;
+        syncExpCompUI();
+      });
+      document.getElementById('chkExpGrayscale').addEventListener('change', (e) => {
+        app.expPreset = 'custom';
+        app.expGrayscale = e.target.checked;
+        syncExpCompUI();
+      });
+
+      document.getElementById('btnRunExportCbz').addEventListener('click', () => runExport('cbz'));
+      document.getElementById('btnRunExportZip').addEventListener('click', () => runExport('zip'));
+      document.getElementById('btnRunExportPdf').addEventListener('click', () => runExport('pdf'));
+      document.getElementById('btnRunExportImages').addEventListener('click', () => runExport('images'));
+      document.getElementById('btnExpCancel').addEventListener('click', () => { app.exportCancel = true; });
+    }
+
+    // =========================================================================
+    // 12.5 مدیریت هوشمند دکمه بازگشت اندروید
+    // =========================================================================
+    let lastBackPressTs = 0;
+    window.__shsetHandleBack = function () {
+      // ۱. اگر پوشاننده بارگذاری فعال است، صبر کن
+      if (!document.getElementById('loadingOverlay').classList.contains('hidden')) return;
+
+      // ۲. بستن دیالوگ تایید
+      if (!document.getElementById('modalDialog').classList.contains('hidden')) {
+        closeDialog(false);
+        return;
+      }
+      // ۳. بستن مودال خروجی
+      if (!document.getElementById('modalExport').classList.contains('hidden')) {
+        if (app.exporting) {
+          showToast('ابتدا دکمه لغو را بزن یا صبر کن ذخیره تمام شود.', 'warn');
+        } else {
+          document.getElementById('modalExport').classList.add('hidden');
+        }
+        return;
+      }
+      // ۴. بستن سایر مودال‌ها
+      for (const mId of ['modalFonts', 'modalPageAction', 'modalNewProject']) {
+        const el = document.getElementById(mId);
+        if (el && !el.classList.contains('hidden')) {
+          el.classList.add('hidden');
+          return;
+        }
+      }
+      // ۵. بازگشت از صفحه ویرایش تصویر یا تایپ‌ستر به پوشه
+      if (!document.getElementById('screenCleanEditor').classList.contains('hidden')) {
+        hideBrushCursorRing();
+        hideBrushSizePreview(0);
+        renderFolderScreen();
+        return;
+      }
+      if (!document.getElementById('screenTypeset').classList.contains('hidden')) {
+        renderFolderScreen();
+        return;
+      }
+      // ۶. بازگشت از داخل پوشه به صفحه خانه
+      if (!document.getElementById('screenFolder').classList.contains('hidden')) {
+        if (app.selectMode) {
+          app.selectMode = false;
+          app.selectedPageIds.clear();
+          renderFolderScreen();
+          return;
+        }
+        renderHomeScreen();
+        return;
+      }
+      // ۷. در صفحه خانه: دو بار زدن دکمه بازگشت برای خروج
+      const now = Date.now();
+      if (now - lastBackPressTs < 2000) {
+        if (window.SHsetNative && typeof window.SHsetNative.exitApp === 'function') {
+          window.SHsetNative.exitApp();
+        }
+      } else {
+        lastBackPressTs = now;
+        showToast('برای خروج از برنامه، یک بار دیگر دکمه بازگشت را بزن.', 'info');
+      }
+    };
+
+    // =========================================================================
+    // 13. راه‌اندازی اولیه
+    // =========================================================================
+    async function init() {
+      bindEvents();
+      try {
+        app.db = await openDB();
+        await restoreAllFonts();
+        await renderHomeScreen();
+      } catch (err) {
+        console.error(err);
+        showToast('مرورگر اجازه دسترسی به حافظه دائمی را نداد.', 'err');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  })();
+  </script>
+</body>
+</html>
