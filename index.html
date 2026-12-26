@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#070a12" />
-  <title>SHset — ویرایشگر و تایپ‌ستر مانگا</title>
+  <title>SHset</title>
 
   <!-- کتابخانه‌های آفلاین داخلی (در زمان ساخت APK داخل برنامه قرار می‌گیرند) -->
   <script src="libs/jszip.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';document.head.appendChild(s);"></script>
@@ -20,14 +20,6 @@
            url('libs/IRANSansWeb_Bold.woff2') format('woff2'),
            url('https://cdn.jsdelivr.net/npm/siftal@6.9.0/dist/fonts/IRANSans/5.5/woff2/IRANSansWeb_Bold.woff2') format('woff2'),
            url('https://cdn.sqp.ir/Plugins/fonts/IRANSansWeb/IRANSansWeb_Bold.woff2') format('woff2');
-      font-weight: bold;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: 'A-Lamia';
-      src: local('A-Lamia'), local('ALamia'), local('A Lamia');
       font-weight: bold;
       font-style: normal;
       font-display: swap;
@@ -770,14 +762,69 @@
       padding: 2px 7px;
       border-radius: 7px;
     }
-    .abcd-box label {
+    .folder-card {
+      border-color: #4f46e5;
+      background: linear-gradient(180deg, #151b33 0%, #101524 100%);
+    }
+    .folder-card .project-badge {
+      background: rgba(79, 70, 229, 0.92);
+      color: #ffffff;
+      border-color: rgba(165, 180, 252, 0.45);
+    }
+    .folder-ribbon {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(253, 224, 71, 0.92);
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+    .roman-fonts-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin: 6px 0;
+      direction: ltr;
+    }
+    .roman-font-btn {
+      padding: 5px 2px;
+      border-radius: 7px;
+      background: #111827;
+      border: 1px solid #334155;
+      color: #94a3b8;
       font-size: 11px;
       font-weight: 800;
-      color: #d8b4fe;
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
+      font-family: Georgia, 'Times New Roman', serif;
+      letter-spacing: 0.4px;
+      position: relative;
+    }
+    .roman-font-btn.loaded {
+      border-color: #6d28d9;
+      color: #e9d5ff;
+      background: #1e1338;
+    }
+    .roman-font-btn.active {
+      background: linear-gradient(135deg, #6366f1, #9333ea);
+      border-color: #fde047;
+      color: #fde047;
+      box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.45);
+    }
+    .move-target-btn {
+      width: 100%;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #090d16;
+      border: 1px solid #26314a;
+      border-radius: 11px;
+      font-size: 12px;
+      color: #f1f5f9;
+    }
+    .move-target-btn:hover {
+      border-color: #818cf8;
+      background: #131b31;
     }
 
     /* مودال‌ها و Action Sheet */
@@ -967,16 +1014,18 @@
   <div id="screenHome">
     <header class="app-header">
       <div class="header-row">
-        <div class="brand">
-          <div class="brand-logo" style="font-size:13px; font-weight:900; letter-spacing:0.5px;">SH</div>
-          <div>
-            <div class="brand-title" dir="ltr" style="text-align:right;">SHset</div>
-            <div class="brand-sub">گالری پروژه‌های لایه‌باز مانگا</div>
+        <div class="brand" style="flex:1;">
+          <button id="btnHomeBack" class="btn-secondary btn-sm hidden">← بازگشت</button>
+          <div id="homeBrandLogo" class="brand-logo" style="font-size:13px; font-weight:900; letter-spacing:0.5px;">SH</div>
+          <div style="min-width:0; flex:1;">
+            <div id="homeHeaderTitle" class="brand-title" dir="ltr" style="text-align:right; cursor:pointer;">SHset</div>
+            <div id="homeHeaderSub" class="brand-sub">استودیو ویرایش مانگا</div>
           </div>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
           <button id="btnOpenFontsGlobal" class="btn-secondary btn-sm">🔤 فونت‌ها</button>
-          <button id="btnNewProjectModal" class="btn-primary btn-sm">+ پروژه جدید</button>
+          <button id="btnNewMangaFolder" class="btn-warning btn-sm">📁+ پوشه</button>
+          <button id="btnNewProjectModal" class="btn-primary btn-sm">+ چپتر</button>
         </div>
       </div>
     </header>
@@ -984,26 +1033,27 @@
     <main class="main-wrap">
       <div class="stats-strip">
         <div class="stat-card">
-          <div class="stat-label">پروژه‌ها</div>
+          <div id="homeStatProjectsLabel" class="stat-label">چپترها</div>
           <div id="homeStatProjects" class="stat-val">0</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">کل صفحات</div>
+          <div class="stat-label">صفحات</div>
           <div id="homeStatPages" class="stat-val">0</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">حجم اشغالی</div>
+          <div class="stat-label">حجم</div>
           <div id="homeStatSize" class="stat-val" dir="ltr">0 MB</div>
         </div>
       </div>
 
       <div id="homeEmptyState" class="empty-box hidden">
         <div style="font-size:36px;">📚</div>
-        <h3>هنوز پروژه‌ای نساخته‌ای!</h3>
-        <p>فصل مانگا (عکس‌ها یا فایل ZIP/CBZ) را یکجا وارد کن تا به‌صورت لایه‌باز و دائمی در حافظه بماند و هر وقت خواستی کلین، تایپ و خروجی بگیری.</p>
+        <h3 id="homeEmptyTitle">هنوز پروژه‌ای وجود ندارد</h3>
+        <p id="homeEmptyDesc">برای شروع، یک پوشه یا چپتر جدید ایجاد کنید.</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
-          <button id="btnEmptyNewImages" class="btn-primary">📂 انتخاب از گالری</button>
-          <button id="btnEmptyNewZip" class="btn-success">📁 حافظه داخلی (چند عکس / ZIP)</button>
+          <button id="btnEmptyNewFolder" class="btn-warning">📁 پوشه جدید</button>
+          <button id="btnEmptyNewImages" class="btn-primary">📂 از گالری</button>
+          <button id="btnEmptyNewZip" class="btn-success">📥 حافظه داخلی / ZIP</button>
         </div>
       </div>
 
@@ -1018,15 +1068,15 @@
     <header class="app-header">
       <div class="header-row">
         <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
-          <button id="btnBackToHome" class="btn-secondary btn-sm">← پروژه‌ها</button>
+          <button id="btnBackToHome" class="btn-secondary btn-sm">← بازگشت</button>
           <div style="min-width:0; flex:1;">
-            <div id="folderTitleDisplay" class="brand-title" style="cursor:pointer;" title="برای تغییر نام بزنید">پروژه</div>
+            <div id="folderTitleDisplay" class="brand-title" style="cursor:pointer;" title="تغییر نام">چپتر</div>
             <div id="folderMetaDisplay" class="brand-sub">0 صفحه • 0 MB</div>
           </div>
         </div>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
-          <button id="btnToggleCoordsBox" class="btn-primary btn-sm">📋 ترجمه و مختصات</button>
-          <button id="btnOpenFolderExport" class="btn-success btn-sm">📥 خروجی و ذخیره</button>
+          <button id="btnToggleCoordsBox" class="btn-primary btn-sm">📋 مختصات</button>
+          <button id="btnOpenFolderExport" class="btn-success btn-sm">📥 خروجی</button>
         </div>
       </div>
     </header>
@@ -1035,16 +1085,16 @@
       <!-- پنل افزودن ترجمه و مختصات مخصوص همین پوشه -->
       <section id="folderCoordsBox" class="panel-box hidden" style="border-color:#6366f1;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
-          <strong style="font-size:12px; color:#a5b4fc;">📋 ترجمه و مختصات این پوشه</strong>
+          <strong style="font-size:12px; color:#a5b4fc;">📋 ترجمه و مختصات</strong>
           <div style="display:flex; gap:4px;">
-            <button id="btnCopyProjectCoords" class="btn-secondary btn-sm">📤 کپی کد فعلی</button>
-            <button id="btnClearProjectBubbles" class="btn-danger btn-sm">پاک کردن حباب‌ها</button>
+            <button id="btnCopyProjectCoords" class="btn-secondary btn-sm">📤 کپی کد</button>
+            <button id="btnClearProjectBubbles" class="btn-danger btn-sm">حذف حباب‌ها</button>
           </div>
         </div>
-        <textarea id="txtProjectCoords" rows="4" dir="ltr" style="width:100%; font-family:monospace; color:#34d399; margin-bottom:6px;" placeholder="کد ترجمه و مختصات فصل را اینجا جای‌گذاری کن تا خودکار روی عکس‌های این پوشه بنشیند..."></textarea>
+        <textarea id="txtProjectCoords" rows="4" dir="ltr" style="width:100%; font-family:monospace; color:#34d399; margin-bottom:6px;" placeholder="JSON..."></textarea>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <div style="display:flex; gap:6px;">
-            <button id="btnApplyProjectCoords" class="btn-success btn-sm">✅ اعمال روی صفحات</button>
+            <button id="btnApplyProjectCoords" class="btn-success btn-sm">✅ اعمال</button>
             <button id="btnCloseCoordsBox" class="btn-secondary btn-sm">بستن</button>
           </div>
           <span id="lblCoordsStatus" style="font-size:11px; color:#fde047;"></span>
@@ -1056,8 +1106,8 @@
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
           <button id="btnFolderAddImages" class="btn-secondary btn-sm">+ گالری</button>
           <button id="btnFolderAddZip" class="btn-secondary btn-sm">+ حافظه داخلی / ZIP</button>
-          <button id="btnToggleNamingBox" class="btn-secondary btn-sm">🏷️ نام‌گذاری خروجی</button>
-          <button id="btnToggleSelectMode" class="btn-secondary btn-sm">☑️ انتخاب چندتایی</button>
+          <button id="btnToggleNamingBox" class="btn-secondary btn-sm">🏷️ نام‌گذاری</button>
+          <button id="btnToggleSelectMode" class="btn-secondary btn-sm">☑️ انتخاب</button>
         </div>
         <button id="btnFolderFontsShortcut" class="btn-secondary btn-sm">🔤 فونت‌ها</button>
       </div>
@@ -1065,34 +1115,34 @@
       <!-- پنل تنظیمات نام‌گذاری خودکار فایل‌های خروجی این پوشه -->
       <section id="folderNamingBox" class="panel-box hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="font-size:12px; color:#a5b4fc;">🏷️ الگوی نام‌گذاری خودکار صفحات در خروجی</strong>
+          <strong style="font-size:12px; color:#a5b4fc;">🏷️ الگوی نام‌گذاری</strong>
           <span id="lblNamingSample" dir="ltr" style="font-family:monospace; font-size:11px; background:#1e293b; color:#38bdf8; padding:2px 8px; border-radius:7px;">001.jpg</span>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
-          <input id="inpNamingPrefix" type="text" dir="ltr" placeholder="پیشوند (مثلاً Ch01_)" />
-          <input id="inpNamingSuffix" type="text" dir="ltr" placeholder="پسوند (مثلاً _fa)" />
+          <input id="inpNamingPrefix" type="text" dir="ltr" placeholder="پیشوند" />
+          <input id="inpNamingSuffix" type="text" dir="ltr" placeholder="پسوند" />
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div style="display:flex; gap:4px; align-items:center;">
-            <span style="font-size:11px; color:#94a3b8;">تعداد ارقام:</span>
+            <span style="font-size:11px; color:#94a3b8;">ارقام:</span>
             <button type="button" class="btn-sm pad-opt-btn" data-pad="2">۲ رقمی</button>
             <button type="button" class="btn-sm pad-opt-btn" data-pad="3">۳ رقمی</button>
             <button type="button" class="btn-sm pad-opt-btn" data-pad="4">۴ رقمی</button>
           </div>
           <label style="display:flex; align-items:center; gap:5px; font-size:11px; cursor:pointer;">
             <input id="chkStartZero" type="checkbox" />
-            <span>شروع شمارش از 000</span>
+            <span>شروع از 000</span>
           </label>
         </div>
       </section>
 
       <div id="folderEmptyPages" class="empty-box hidden">
         <div style="font-size:30px;">🖼️</div>
-        <h3>این پوشه هنوز عکسی ندارد</h3>
-        <p>عکس‌های مانگا یا فایل فشرده را وارد کن؛ ترتیب صفحات به‌طور خودکار از روی نام فایل‌ها تشخیص داده می‌شود.</p>
+        <h3>صفحه‌ای وجود ندارد</h3>
+        <p>تصاویر یا فایل آرشیو را وارد کنید.</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-          <button id="btnFolderEmptyImages" class="btn-primary">📂 افزودن از گالری</button>
-          <button id="btnFolderEmptyZip" class="btn-success">📁 حافظه داخلی (چند عکس / ZIP)</button>
+          <button id="btnFolderEmptyImages" class="btn-primary">📂 از گالری</button>
+          <button id="btnFolderEmptyZip" class="btn-success">📁 حافظه داخلی / ZIP</button>
         </div>
       </div>
 
@@ -1101,11 +1151,11 @@
 
     <!-- نوار شناور حالت انتخاب چندتایی -->
     <div id="selectionBar" class="selection-bar hidden">
-      <div style="font-size:12px; font-weight:800; color:#38bdf8;" id="lblSelectedCount">0 صفحه انتخاب شد</div>
+      <div style="font-size:12px; font-weight:800; color:#38bdf8;" id="lblSelectedCount">0 انتخاب‌شده</div>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         <button id="btnSelectAllPages" class="btn-secondary btn-sm">همه</button>
-        <button id="btnExportSelectedPages" class="btn-success btn-sm">📥 خروجی انتخابی</button>
-        <button id="btnSplitSelectedToNew" class="btn-primary btn-sm">📁 انتقال به پوشه جدید</button>
+        <button id="btnExportSelectedPages" class="btn-success btn-sm">📥 خروجی</button>
+        <button id="btnSplitSelectedToNew" class="btn-primary btn-sm">📁 چپتر جدید</button>
         <button id="btnDeleteSelectedPages" class="btn-danger btn-sm">حذف</button>
         <button id="btnCancelSelectMode" class="btn-secondary btn-sm">✕</button>
       </div>
@@ -1167,9 +1217,9 @@
       </div>
 
       <div style="display:flex; align-items:center; gap:8px;">
-        <span style="font-size:11px; color:#cbd5e1; white-space:nowrap;">اندازه قلم:</span>
+        <span style="font-size:11px; color:#cbd5e1; white-space:nowrap;">اندازه قلم</span>
         <button type="button" id="btnBrushMinus" class="step-btn">−</button>
-        <input type="range" id="rngBrushSize" min="2" max="250" step="2" value="24" style="flex:1; accent-color:#34d399;" />
+        <input type="range" id="rngBrushSize" min="1" max="250" step="1" value="24" style="flex:1; accent-color:#34d399;" />
         <button type="button" id="btnBrushPlus" class="step-btn">+</button>
         <strong id="lblBrushSize" style="font-size:12px; color:#34d399; min-width:30px; text-align:center;">24</strong>
       </div>
@@ -1183,7 +1233,7 @@
     <header class="app-header">
       <div class="header-row">
         <div style="display:flex; align-items:center; gap:5px;">
-          <button id="btnTypeBack" class="btn-secondary btn-sm">← پوشه</button>
+          <button id="btnTypeBack" class="btn-secondary btn-sm">← بازگشت</button>
           <button id="btnTypeSwitchToClean" class="btn-warning btn-sm">🖌️ ویرایش</button>
         </div>
         <div style="display:flex; align-items:center; gap:4px;">
@@ -1191,7 +1241,7 @@
           <span id="lblTypePageNum" style="font-size:11px; font-weight:800; color:#fde047; min-width:60px; text-align:center;">1 / 1</span>
           <button id="btnTypeNextPage" class="btn-secondary btn-sm">بعدی ›</button>
         </div>
-        <button id="btnTypeDownloadSingle" class="btn-success btn-sm">📥 دانلود تکی</button>
+        <button id="btnTypeDownloadSingle" class="btn-success btn-sm">📥 ذخیره</button>
       </div>
     </header>
 
@@ -1199,7 +1249,7 @@
       <!-- نوار زوم و لمس -->
       <div class="toolbar-strip">
         <div style="display:flex; align-items:center; gap:4px;">
-          <span>🔍 بزرگنمایی:</span>
+          <span>🔍 بزرگنمایی</span>
           <button type="button" id="btnTypeZoomOut" class="step-btn">−</button>
           <strong id="lblTypeZoom" style="min-width:38px; text-align:center; color:#38bdf8;">100%</strong>
           <button type="button" id="btnTypeZoomIn" class="step-btn">+</button>
@@ -1207,16 +1257,16 @@
         </div>
         <label style="display:flex; align-items:center; gap:4px; cursor:pointer; color:#fde047;">
           <input type="checkbox" id="chkTouchDrag" checked />
-          <span>کشیدن حباب با ۱ انگشت</span>
+          <span>جابه‌جایی با لمس</span>
         </label>
       </div>
 
       <!-- تغییر اندازه کل متن‌های صفحه -->
       <div class="toolbar-strip highlight">
-        <span style="font-weight:800; color:#fde047;">🔠 اندازه کل متن‌های صفحه:</span>
+        <span style="font-weight:800; color:#fde047;">🔠 اندازه کل متن‌ها</span>
         <div style="display:flex; align-items:center; gap:5px; flex:1; max-width:250px;">
           <button type="button" id="btnPageFontMinus" class="step-btn">−</button>
-          <input type="range" id="rngPageFont" min="8" max="220" step="2" value="24" style="flex:1; accent-color:#fde047;" />
+          <input type="range" id="rngPageFont" min="8" max="220" step="1" value="24" style="flex:1; accent-color:#fde047;" />
           <button type="button" id="btnPageFontPlus" class="step-btn">+</button>
           <strong id="lblPageFont" style="min-width:28px; text-align:center; color:#34d399;">24</strong>
         </div>
@@ -1244,25 +1294,26 @@
   <div id="modalNewProject" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
-        <strong style="font-size:14px;">✨ ساخت پروژه (پوشه) جدید</strong>
+        <strong id="lblNewProjModalTitle" style="font-size:14px;">✨ چپتر جدید</strong>
         <button type="button" class="btn-secondary btn-icon" data-close-modal="modalNewProject">✕</button>
       </div>
       <div class="modal-body">
+        <div id="lblNewProjParentHint" class="hidden" style="font-size:11px; color:#a5b4fc; background:#131b31; padding:6px 10px; border-radius:9px; border:1px solid #312e81;"></div>
         <div>
-          <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">نام پروژه / فصل:</label>
-          <input id="inpNewProjectName" type="text" style="width:100%;" placeholder="مثلاً: فصل ۱۲ مانگا" />
+          <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">نام چپتر</label>
+          <input id="inpNewProjectName" type="text" style="width:100%;" placeholder="نام چپتر..." />
         </div>
         <div class="dual-choice-grid" style="margin-top:4px;">
           <button id="btnCreateFromImages" type="button" class="btn-primary big-choice-btn">
-            <span>📂 انتخاب از گالری</span>
-            <small>انتخاب چندتایی از گالری</small>
+            <span>📂 گالری</span>
+            <small>انتخاب تصاویر</small>
           </button>
           <button id="btnCreateFromZip" type="button" class="btn-success big-choice-btn">
             <span>📁 حافظه داخلی / ZIP</span>
-            <small>انتخاب چند عکس یا فایل ZIP/CBZ</small>
+            <small>تصاویر یا فایل آرشیو</small>
           </button>
         </div>
-        <button id="btnCreateEmptyProject" type="button" class="btn-secondary" style="width:100%;">ساخت پوشه خالی (عکس‌ها را بعداً اضافه می‌کنم)</button>
+        <button id="btnCreateEmptyProject" type="button" class="btn-secondary" style="width:100%;">ایجاد چپتر خالی</button>
       </div>
     </div>
   </div>
@@ -1283,29 +1334,29 @@
         <div class="dual-choice-grid">
           <button id="btnActOpenClean" type="button" class="btn-warning big-choice-btn">
             <span>🖌️ ویرایش</span>
-            <small>پاک‌کاری دم‌دستی + قطره‌چکان</small>
+            <small>پاک‌سازی تصویر</small>
           </button>
           <button id="btnActOpenType" type="button" class="btn-primary big-choice-btn">
             <span>💬 تایپ</span>
-            <small>حباب‌گذاری و تایپ‌ستر کامل</small>
+            <small>متن و حباب‌گذاری</small>
           </button>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px;">
-          <button id="btnActDownloadSingle" type="button" class="btn-success btn-sm">📥 دانلود تکی این صفحه</button>
-          <button id="btnActReplace" type="button" class="btn-secondary btn-sm">🔄 جایگزینی عکس</button>
+          <button id="btnActDownloadSingle" type="button" class="btn-success btn-sm">📥 ذخیره صفحه</button>
+          <button id="btnActReplace" type="button" class="btn-secondary btn-sm">🔄 جایگزینی</button>
           <button id="btnActMoveUp" type="button" class="btn-secondary btn-sm">⬆️ انتقال به قبل</button>
           <button id="btnActMoveDown" type="button" class="btn-secondary btn-sm">⬇️ انتقال به بعد</button>
-          <button id="btnActSplitUp" type="button" class="btn-secondary btn-sm">✂️ جدا کردن از این به بالا</button>
-          <button id="btnActSplitDown" type="button" class="btn-secondary btn-sm">✂️ جدا کردن از این به پایین</button>
+          <button id="btnActSplitUp" type="button" class="btn-secondary btn-sm">✂️ جداسازی به بالا</button>
+          <button id="btnActSplitDown" type="button" class="btn-secondary btn-sm">✂️ جداسازی به پایین</button>
         </div>
 
         <div style="display:flex; gap:6px; align-items:center; background:#090d16; padding:7px; border-radius:10px; border:1px solid #26314a;">
-          <input id="inpActManualName" type="text" dir="ltr" style="flex:1;" placeholder="نام دستی خروجی (بدون پسوند)" />
-          <button id="btnActSaveManualName" type="button" class="btn-primary btn-sm">ثبت نام</button>
+          <input id="inpActManualName" type="text" dir="ltr" style="flex:1;" placeholder="نام فایل خروجی" />
+          <button id="btnActSaveManualName" type="button" class="btn-primary btn-sm">ثبت</button>
         </div>
 
-        <button id="btnActDeletePage" type="button" class="btn-danger" style="width:100%;">🗑️ حذف این صفحه از پوشه</button>
+        <button id="btnActDeletePage" type="button" class="btn-danger" style="width:100%;">🗑️ حذف صفحه</button>
       </div>
     </div>
   </div>
@@ -1316,47 +1367,75 @@
   <div id="modalFonts" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
-        <strong style="font-size:14px;">🔤 فونت‌های دائمی برنامه (مشترک در همه پوشه‌ها)</strong>
+        <strong style="font-size:14px;">🔤 فونت‌ها</strong>
         <button type="button" class="btn-secondary btn-icon" data-close-modal="modalFonts">✕</button>
       </div>
       <div class="modal-body">
-        <p style="font-size:11px; color:#94a3b8;">فونت‌های TTF، OTF، WOFF یا ZIP را یک‌بار انتخاب کن تا برای همیشه در حافظه ذخیره بمانند.</p>
-
+        <p style="font-size:11px; color:#94a3b8;">فرمت‌های مجاز: TTF، OTF، WOFF و ZIP</p>
         <label class="font-slot-btn">
-          <span>🅰️ ایران‌سانس بولد (دیالوگ پیش‌فرض)</span>
-          <span id="badge_IRANSansBold" class="font-status-pill ok">پیش‌فرض فعال</span>
-          <input type="file" data-font-slot="IRANSansBold" />
+          <span>🔤 فونت <strong dir="ltr" style="font-family:Georgia,serif; color:#fde047; margin-right:4px;">I</strong></span>
+          <span id="badge_CustomFont_I" class="font-status-pill">خالی</span>
+          <input type="file" data-font-slot="CustomFont_I" />
         </label>
-
         <label class="font-slot-btn">
-          <span>✨ فونت لامیا (افکت)</span>
-          <span id="badge_A-Lamia" class="font-status-pill">آپلود نشده</span>
-          <input type="file" data-font-slot="A-Lamia" />
+          <span>🔤 فونت <strong dir="ltr" style="font-family:Georgia,serif; color:#fde047; margin-right:4px;">II</strong></span>
+          <span id="badge_CustomFont_II" class="font-status-pill">خالی</span>
+          <input type="file" data-font-slot="CustomFont_II" />
         </label>
-
         <label class="font-slot-btn">
-          <span>🔤 فونت اختصاصی a</span>
-          <span id="badge_CustomFontA" class="font-status-pill">آپلود نشده</span>
-          <input type="file" data-font-slot="CustomFontA" />
+          <span>🔤 فونت <strong dir="ltr" style="font-family:Georgia,serif; color:#fde047; margin-right:4px;">III</strong></span>
+          <span id="badge_CustomFont_III" class="font-status-pill">خالی</span>
+          <input type="file" data-font-slot="CustomFont_III" />
         </label>
-
         <label class="font-slot-btn">
-          <span>🔤 فونت اختصاصی b</span>
-          <span id="badge_CustomFontB" class="font-status-pill">آپلود نشده</span>
-          <input type="file" data-font-slot="CustomFontB" />
+          <span>🔤 فونت <strong dir="ltr" style="font-family:Georgia,serif; color:#fde047; margin-right:4px;">IV</strong></span>
+          <span id="badge_CustomFont_IV" class="font-status-pill">خالی</span>
+          <input type="file" data-font-slot="CustomFont_IV" />
         </label>
-
         <label class="font-slot-btn">
-          <span>🔤 فونت اختصاصی c</span>
-          <span id="badge_CustomFontC" class="font-status-pill">آپلود نشده</span>
-          <input type="file" data-font-slot="CustomFontC" />
+          <span>🔤 فونت <strong dir="ltr" style="font-family:Georgia,serif; color:#fde047; margin-right:4px;">V</strong></span>
+          <span id="badge_CustomFont_V" class="font-status-pill">خالی</span>
+          <input type="file" data-font-slot="CustomFont_V" />
         </label>
-
         <label class="font-slot-btn">
-          <span>🔤 فونت اختصاصی d</span>
-          <span id="badge_CustomFontD" class="font-status-pill">آپلود نشده</span>
-          <input type="file" data-font-slot="CustomFontD" />
+          <span>🔤 فونت <strong dir="ltr" style="font-family:Georgia,serif; color:#fde047; margin-right:4px;">VI</strong></span>
+          <span id="badge_CustomFont_VI" class="font-status-pill">خالی</span>
+          <input type="file" data-font-slot="CustomFont_VI" />
         </label>
+        <label class="font-slot-btn">
+          <span>🔤 فونت <strong dir="ltr" style="font-family:Georgia,serif; color:#fde047; margin-right:4px;">VII</strong></span>
+          <span id="badge_CustomFont_VII" class="font-status-pill">خالی</span>
+          <input type="file" data-font-slot="CustomFont_VII" />
+        </label>
+        <label class="font-slot-btn">
+          <span>🔤 فونت <strong dir="ltr" style="font-family:Georgia,serif; color:#fde047; margin-right:4px;">VIII</strong></span>
+          <span id="badge_CustomFont_VIII" class="font-status-pill">خالی</span>
+          <input type="file" data-font-slot="CustomFont_VIII" />
+        </label>
+        <label class="font-slot-btn">
+          <span>🔤 فونت <strong dir="ltr" style="font-family:Georgia,serif; color:#fde047; margin-right:4px;">IX</strong></span>
+          <span id="badge_CustomFont_IX" class="font-status-pill">خالی</span>
+          <input type="file" data-font-slot="CustomFont_IX" />
+        </label>
+        <label class="font-slot-btn">
+          <span>🔤 فونت <strong dir="ltr" style="font-family:Georgia,serif; color:#fde047; margin-right:4px;">X</strong></span>
+          <span id="badge_CustomFont_X" class="font-status-pill">خالی</span>
+          <input type="file" data-font-slot="CustomFont_X" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال ۳.۵: انتقال چپتر یا پوشه به پوشه دیگر -->
+  <div id="modalMoveItem" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong id="lblMoveModalTitle" style="font-size:14px;">📁 انتقال</strong>
+        <button type="button" class="btn-secondary btn-icon" data-close-modal="modalMoveItem">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:11px; color:#94a3b8;">پوشه مقصد را انتخاب کنید:</p>
+        <div id="moveTargetsList" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
     </div>
   </div>
@@ -1368,28 +1447,28 @@
     <div class="modal-sheet">
       <div class="modal-head">
         <div>
-          <strong id="lblExpTitle" style="font-size:14px;">📥 خروجی و ذخیره نهایی</strong>
+          <strong id="lblExpTitle" style="font-size:14px;">📥 خروجی</strong>
           <div id="lblExpStats" style="font-size:10px; color:#94a3b8;">0 صفحه</div>
         </div>
         <button id="btnCloseExportModal" type="button" class="btn-secondary btn-icon">✕</button>
       </div>
       <div class="modal-body">
         <div>
-          <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">نام فایل خروجی (بدون پسوند):</label>
+          <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:4px;">نام فایل خروجی</label>
           <input id="inpExpFilename" type="text" style="width:100%;" />
         </div>
 
         <!-- محدوده صفحات -->
         <div style="background:#090d16; border:1px solid #26314a; border-radius:11px; padding:9px;">
-          <div style="font-size:11px; color:#a5b4fc; font-weight:800; margin-bottom:6px;">محدوده صفحات برای ذخیره:</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+          <div style="font-size:11px; color:#a5b4fc; font-weight:800; margin-bottom:6px;">محدوده صفحات</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
             <label style="font-size:11px; display:flex; align-items:center; gap:4px; cursor:pointer;">
               <input type="radio" name="expScope" value="all" checked />
-              <span>کل پوشه</span>
+              <span>همه صفحات</span>
             </label>
             <label style="font-size:11px; display:flex; align-items:center; gap:4px; cursor:pointer;">
               <input type="radio" name="expScope" value="range" />
-              <span>بازه مشخص (بخشی از پوشه)</span>
+              <span>بازه مشخص</span>
             </label>
             <label id="lblScopeSelectedWrap" class="hidden" style="font-size:11px; display:flex; align-items:center; gap:4px; cursor:pointer; color:#38bdf8;">
               <input type="radio" name="expScope" value="selected" />
@@ -1397,9 +1476,9 @@
             </label>
           </div>
           <div id="expRangeBox" class="hidden" style="display:flex; gap:6px; align-items:center;">
-            <span style="font-size:11px;">از صفحه:</span>
+            <span style="font-size:11px;">از:</span>
             <input id="inpExpRangeStart" type="number" min="1" value="1" style="width:70px; text-align:center;" />
-            <span style="font-size:11px;">تا صفحه:</span>
+            <span style="font-size:11px;">تا:</span>
             <input id="inpExpRangeEnd" type="number" min="1" value="1" style="width:70px; text-align:center;" />
           </div>
         </div>
@@ -1409,7 +1488,7 @@
           <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
             <span style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800;">
               <input id="chkExpCompress" type="checkbox" style="width:16px; height:16px;" />
-              <span>فشرده‌سازی تصاویر (کاهش حجم)</span>
+              <span>فشرده‌سازی تصاویر</span>
             </span>
             <span id="lblExpCompHint" style="font-size:10px; color:#94a3b8;">کیفیت اصلی</span>
           </label>
@@ -1418,41 +1497,41 @@
             <div class="preset-grid">
               <button type="button" class="preset-btn" data-preset="high">
                 <strong style="font-size:11px;">کیفیت بالا</strong>
-                <small style="font-size:9px; color:#94a3b8;">عرض 1600 • 82%</small>
+                <small style="font-size:9px; color:#94a3b8;">1600px • 82%</small>
               </button>
               <button type="button" class="preset-btn active" data-preset="balanced">
-                <strong style="font-size:11px;">متعادل (پیشنهادی)</strong>
-                <small style="font-size:9px; color:#94a3b8;">عرض 1280 • 65%</small>
+                <strong style="font-size:11px;">متعادل</strong>
+                <small style="font-size:9px; color:#94a3b8;">1280px • 65%</small>
               </button>
               <button type="button" class="preset-btn" data-preset="compact">
                 <strong style="font-size:11px;">فشرده</strong>
-                <small style="font-size:9px; color:#94a3b8;">عرض 1000 • 48%</small>
+                <small style="font-size:9px; color:#94a3b8;">1000px • 48%</small>
               </button>
               <button type="button" class="preset-btn" data-preset="ultra">
-                <strong style="font-size:11px;">فوق‌فشرده (سیاه‌وسفید)</strong>
-                <small style="font-size:9px; color:#94a3b8;">عرض 820 • 36%</small>
+                <strong style="font-size:11px;">فوق‌فشرده</strong>
+                <small style="font-size:9px; color:#94a3b8;">820px • 36%</small>
               </button>
             </div>
 
             <div style="display:flex; flex-direction:column; gap:5px; font-size:11px;">
               <div style="display:flex; justify-content:space-between;">
-                <span>کیفیت دستی:</span>
+                <span>کیفیت</span>
                 <strong id="lblExpQuality" dir="ltr">65%</strong>
               </div>
               <input id="rngExpQuality" type="range" min="20" max="95" value="65" style="width:100%; accent-color:#6366f1;" />
               <div style="display:flex; justify-content:space-between;">
-                <span>حداکثر عرض:</span>
+                <span>حداکثر عرض</span>
                 <strong id="lblExpWidth" dir="ltr">1280px</strong>
               </div>
               <input id="rngExpWidth" type="range" min="600" max="2400" step="40" value="1280" style="width:100%; accent-color:#6366f1;" />
               <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:2px;">
                 <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
                   <input id="chkExpKeepWidth" type="checkbox" />
-                  <span>حفظ عرض اصلی</span>
+                  <span>حفظ ابعاد اصلی</span>
                 </label>
                 <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
                   <input id="chkExpGrayscale" type="checkbox" />
-                  <span>سیاه‌وسفید کنتراست بالا</span>
+                  <span>سیاه‌وسفید</span>
                 </label>
               </div>
             </div>
@@ -1477,10 +1556,10 @@
 
       <div id="expButtonsFoot" class="modal-foot">
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <button id="btnRunExportCbz" type="button" class="btn-primary">📦 ذخیره CBZ</button>
-          <button id="btnRunExportZip" type="button" class="btn-secondary">🗜️ ذخیره ZIP</button>
-          <button id="btnRunExportPdf" type="button" class="btn-warning">📄 ذخیره PDF</button>
-          <button id="btnRunExportImages" type="button" class="btn-success">🖼️ عکس‌های جداگانه</button>
+          <button id="btnRunExportCbz" type="button" class="btn-primary">📦 CBZ</button>
+          <button id="btnRunExportZip" type="button" class="btn-secondary">🗜️ ZIP</button>
+          <button id="btnRunExportPdf" type="button" class="btn-warning">📄 PDF</button>
+          <button id="btnRunExportImages" type="button" class="btn-success">🖼️ تصاویر جدا</button>
         </div>
       </div>
     </div>
@@ -1509,8 +1588,8 @@
   <!-- پوشش بارگذاری کلی -->
   <div id="loadingOverlay" class="modal-backdrop hidden" style="align-items:center; justify-content:center; padding:20px;">
     <div style="background:#101524; border:1px solid #4f46e5; border-radius:16px; padding:18px 20px; width:100%; max-width:340px; text-align:center;">
-      <div id="lblLoadingTitle" style="font-size:13px; font-weight:800; color:#fff; margin-bottom:6px;">در حال آماده‌سازی...</div>
-      <div id="lblLoadingSub" style="font-size:11px; color:#94a3b8; margin-bottom:10px;">لطفاً کمی صبر کن</div>
+      <div id="lblLoadingTitle" style="font-size:13px; font-weight:800; color:#fff; margin-bottom:6px;">در حال پردازش...</div>
+      <div id="lblLoadingSub" style="font-size:11px; color:#94a3b8; margin-bottom:10px;">لطفاً شکیبا باشید</div>
       <div class="progress-track"><div id="barLoading" class="progress-fill" style="width:35%;"></div></div>
     </div>
   </div>
@@ -1529,13 +1608,26 @@
     const DB_VERSION = 1;
     const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp']);
 
+    const ROMAN_SLOTS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+    const LEGACY_CUSTOM_FONT_MAP = { a: 'I', b: 'II', c: 'III', d: 'IV' };
+    const LEGACY_DB_FONT_MAP = {
+      CustomFontA: 'CustomFont_I',
+      CustomFontB: 'CustomFont_II',
+      CustomFontC: 'CustomFont_III',
+      CustomFontD: 'CustomFont_IV'
+    };
+
     const FONT_SLOTS = {
-      'IRANSansBold': { label: 'ایران‌سانس بولد' },
-      'A-Lamia':      { label: 'لامیا' },
-      'CustomFontA':  { label: 'فونت a' },
-      'CustomFontB':  { label: 'فونت b' },
-      'CustomFontC':  { label: 'فونت c' },
-      'CustomFontD':  { label: 'فونت d' }
+      'CustomFont_I':   { label: 'فونت I' },
+      'CustomFont_II':  { label: 'فونت II' },
+      'CustomFont_III': { label: 'فونت III' },
+      'CustomFont_IV':  { label: 'فونت IV' },
+      'CustomFont_V':   { label: 'فونت V' },
+      'CustomFont_VI':  { label: 'فونت VI' },
+      'CustomFont_VII': { label: 'فونت VII' },
+      'CustomFont_VIII':{ label: 'فونت VIII' },
+      'CustomFont_IX':  { label: 'فونت IX' },
+      'CustomFont_X':   { label: 'فونت X' }
     };
 
     const COMPRESSION_PRESETS = {
@@ -1553,7 +1645,9 @@
     // وضعیت برنامه
     const app = {
       db: null,
-      projects: [],            // آرایه پروژه‌ها
+      projects: [],            // آرایه پوشه‌های مانگا و چپترها
+      currentFolderId: null,   // شناسه پوشه مانگای بازشده (null = خانه اصلی)
+      loadedFonts: new Set(),
       activeProjectId: null,
       activeProject: null,
       activePages: [],         // صفحات پروژه فعال (با متادیتا، حباب‌ها، خطوط و thumbnail)
@@ -1785,6 +1879,11 @@
     }
 
     async function dbDeleteProject(projectId) {
+      const all = await dbGetAllProjects();
+      const children = all.filter((item) => (item.parentId || null) === projectId);
+      for (const ch of children) {
+        await dbDeleteProject(ch.id);
+      }
       const pages = await dbGetPagesByProject(projectId);
       for (const p of pages) {
         await dbOp('pages', 'readwrite', (s) => s.delete(p.id));
@@ -1909,6 +2008,7 @@
         document.fonts.add(await f2.load());
       } catch (_) {}
 
+      app.loadedFonts.add(fontFamily);
       const badge = document.getElementById('badge_' + fontFamily);
       if (badge) {
         badge.textContent = '✅ ' + (fileName || 'فعال');
@@ -1934,8 +2034,9 @@
         if (isZip) buf = await extractFontFromZip(buf);
         const cleanName = file.name.replace(/\.(ttf|otf|woff2?|zip)$/i, '');
         await applyFontBuffer(fontFamily, buf, cleanName, true);
-        showToast(`فونت ${cleanName} برای همیشه ذخیره شد.`, 'ok');
+        showToast(`فونت ${cleanName} ذخیره شد.`, 'ok');
         if (!document.getElementById('screenTypeset').classList.contains('hidden')) {
+          renderTypesetBubblesList();
           drawTypesetCanvas(true);
         }
       } catch (e) {
@@ -1947,8 +2048,10 @@
       try {
         const list = await dbGetAllFonts();
         for (const rec of list) {
-          if (rec && rec.fontFamily && rec.buffer && FONT_SLOTS[rec.fontFamily]) {
-            await applyFontBuffer(rec.fontFamily, rec.buffer, rec.fileName, false);
+          if (!rec || !rec.fontFamily || !rec.buffer) continue;
+          const mappedFamily = LEGACY_DB_FONT_MAP[rec.fontFamily] || rec.fontFamily;
+          if (FONT_SLOTS[mappedFamily]) {
+            await applyFontBuffer(mappedFamily, rec.buffer, rec.fileName, false);
           }
         }
       } catch (_) {}
@@ -1964,9 +2067,12 @@
       const ry = rawB.ry !== undefined ? Number(rawB.ry) : (rawB.h !== undefined ? Number(rawB.h) / 2 : 5.0);
       const fontSize = Math.max(8, Math.min(220, Number(rawB.fontSize || 24)));
       const isSfx = Boolean(rawB.isSfx);
-      const customFont = ['a', 'b', 'c', 'd'].includes(String(rawB.customFont || '').toLowerCase())
-        ? String(rawB.customFont).toLowerCase()
-        : null;
+      const rawCf = String(rawB.customFont || '').trim();
+      const rawCfUpper = rawCf.toUpperCase();
+      const rawCfLower = rawCf.toLowerCase();
+      const customFont = ROMAN_SLOTS.includes(rawCfUpper)
+        ? rawCfUpper
+        : (LEGACY_CUSTOM_FONT_MAP[rawCfLower] || 'I');
       const vertical = rawB.vertical !== undefined ? Boolean(rawB.vertical) : isSfx;
       const shape = rawB.shape || (isSfx ? 'rect' : 'ellipse');
       const borderRadius = rawB.borderRadius !== undefined ? Math.max(0, Math.min(100, Number(rawB.borderRadius))) : 25;
@@ -2002,13 +2108,17 @@
       };
     }
 
+    function normalizeCustomFontSlot(val) {
+      const s = String(val || '').trim();
+      if (!s) return null;
+      const u = s.toUpperCase();
+      if (ROMAN_SLOTS.includes(u)) return u;
+      return LEGACY_CUSTOM_FONT_MAP[s.toLowerCase()] || null;
+    }
+
     function getBubbleFontFamily(b) {
-      if (b.customFont === 'a') return `'CustomFontA', 'IRANSansBold', Tahoma, sans-serif`;
-      if (b.customFont === 'b') return `'CustomFontB', 'IRANSansBold', Tahoma, sans-serif`;
-      if (b.customFont === 'c') return `'CustomFontC', 'IRANSansBold', Tahoma, sans-serif`;
-      if (b.customFont === 'd') return `'CustomFontD', 'IRANSansBold', Tahoma, sans-serif`;
-      if (b.isSfx) return `'A-Lamia', 'IRANSansBold', Tahoma, sans-serif`;
-      return `'IRANSansBold', Tahoma, Arial, sans-serif`;
+      const slot = normalizeCustomFontSlot(b.customFont) || 'I';
+      return `'CustomFont_${slot}', 'IRANSansBold', Tahoma, Arial, sans-serif`;
     }
 
     function drawRoundedRectPath(ctx, x, y, w, h, radiusPercent) {
@@ -2223,7 +2333,7 @@
         ctx.font = `bold 28px 'IRANSansBold', Tahoma, sans-serif`;
         ctx.textAlign = 'center';
         ctx.direction = 'rtl';
-        ctx.fillText('بدون تصویر (از منوی صفحه، عکس را جایگزین کن)', W / 2, H / 2);
+        ctx.fillText('بدون تصویر', W / 2, H / 2);
       }
 
       const scaleRatio = W / 1080;
@@ -2376,15 +2486,139 @@
       document.getElementById('screenTypeset').classList.toggle('hidden', name !== 'typeset');
     }
 
+    function isDescendantOf(itemId, ancestorId) {
+      let cur = app.projects.find((p) => p.id === itemId);
+      const seen = new Set();
+      while (cur && cur.parentId && !seen.has(cur.id)) {
+        if (cur.parentId === ancestorId) return true;
+        seen.add(cur.id);
+        cur = app.projects.find((p) => p.id === cur.parentId);
+      }
+      return false;
+    }
+
+    function getFolderBreadcrumb(folderId) {
+      const names = [];
+      let cur = app.projects.find((p) => p.id === folderId);
+      const seen = new Set();
+      while (cur && !seen.has(cur.id)) {
+        names.unshift(cur.name);
+        seen.add(cur.id);
+        cur = cur.parentId ? app.projects.find((p) => p.id === cur.parentId) : null;
+      }
+      return names.join(' / ');
+    }
+
+    function openMoveItemModal(item) {
+      const listEl = document.getElementById('moveTargetsList');
+      document.getElementById('lblMoveModalTitle').textContent = `📁 انتقال «${item.name}»`;
+      listEl.innerHTML = '';
+
+      const currentParent = item.parentId || null;
+
+      if (currentParent !== null) {
+        const rootBtn = document.createElement('button');
+        rootBtn.type = 'button';
+        rootBtn.className = 'move-target-btn';
+        rootBtn.innerHTML = `<span>🏠 صفحه اصلی</span><span style="color:#38bdf8; font-size:11px;">انتقال</span>`;
+        rootBtn.addEventListener('click', async () => {
+          item.parentId = null;
+          await dbPutProject(item);
+          document.getElementById('modalMoveItem').classList.add('hidden');
+          showToast(`«${item.name}» به صفحه اصلی منتقل شد.`, 'ok');
+          renderHomeScreen();
+        });
+        listEl.appendChild(rootBtn);
+      }
+
+      const allFolders = app.projects.filter((p) => p.type === 'folder');
+      allFolders.forEach((folder) => {
+        if (folder.id === item.id) return;
+        if (folder.id === currentParent) return;
+        if (item.type === 'folder' && isDescendantOf(folder.id, item.id)) return;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'move-target-btn';
+        const pathLabel = getFolderBreadcrumb(folder.id);
+        const spanName = document.createElement('span');
+        spanName.style.cssText = 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+        spanName.textContent = '📁 ' + pathLabel;
+        const spanAct = document.createElement('span');
+        spanAct.style.cssText = 'color:#a5b4fc; font-size:11px; flex-shrink:0;';
+        spanAct.textContent = 'انتقال';
+        btn.appendChild(spanName);
+        btn.appendChild(spanAct);
+
+        btn.addEventListener('click', async () => {
+          item.parentId = folder.id;
+          await dbPutProject(item);
+          document.getElementById('modalMoveItem').classList.add('hidden');
+          showToast(`«${item.name}» به پوشه «${folder.name}» منتقل شد.`, 'ok');
+          renderHomeScreen();
+        });
+        listEl.appendChild(btn);
+      });
+
+      const newBtn = document.createElement('button');
+      newBtn.type = 'button';
+      newBtn.className = 'btn-primary';
+      newBtn.style.width = '100%';
+      newBtn.style.marginTop = '4px';
+      newBtn.textContent = '+ پوشه جدید و انتقال';
+      newBtn.addEventListener('click', async () => {
+        document.getElementById('modalMoveItem').classList.add('hidden');
+        const fname = await openDialog({
+          title: 'پوشه جدید',
+          message: 'نام پوشه را وارد کنید:',
+          isPrompt: true,
+          defaultValue: ''
+        });
+        if (!fname || !fname.trim()) return;
+        const newFolder = await createMangaFolder(fname.trim(), app.currentFolderId);
+        item.parentId = newFolder.id;
+        await dbPutProject(item);
+        showToast(`«${item.name}» به پوشه جدید «${newFolder.name}» منتقل شد.`, 'ok');
+        renderHomeScreen();
+      });
+      listEl.appendChild(newBtn);
+
+      document.getElementById('modalMoveItem').classList.remove('hidden');
+    }
+
     async function renderHomeScreen() {
       showScreen('home');
       app.projects = await dbGetAllProjects();
 
-      let totalPages = 0;
-      let totalBytes = 0;
-      const projMetaMap = new Map();
+      let currentFolder = app.currentFolderId
+        ? app.projects.find((p) => p.id === app.currentFolderId && p.type === 'folder')
+        : null;
+      if (app.currentFolderId && !currentFolder) {
+        app.currentFolderId = null;
+      }
 
+      const backBtn = document.getElementById('btnHomeBack');
+      const logoEl = document.getElementById('homeBrandLogo');
+      const titleEl = document.getElementById('homeHeaderTitle');
+      const subEl = document.getElementById('homeHeaderSub');
+
+      if (currentFolder) {
+        backBtn.classList.remove('hidden');
+        logoEl.classList.add('hidden');
+        titleEl.dir = 'rtl';
+        titleEl.textContent = '📁 ' + currentFolder.name;
+        subEl.textContent = getFolderBreadcrumb(currentFolder.id);
+      } else {
+        backBtn.classList.add('hidden');
+        logoEl.classList.remove('hidden');
+        titleEl.dir = 'ltr';
+        titleEl.textContent = 'SHset';
+        subEl.textContent = 'استودیو ویرایش مانگا';
+      }
+
+      const chapterMetaMap = new Map();
       for (const proj of app.projects) {
+        if (proj.type === 'folder') continue;
         const pages = await dbGetPagesByProject(proj.id);
         const order = Array.isArray(proj.pageOrder) ? proj.pageOrder : [];
         pages.sort((a, b) => {
@@ -2393,84 +2627,223 @@
           return (ia === -1 ? 999999 : ia) - (ib === -1 ? 999999 : ib);
         });
         const pBytes = pages.reduce((acc, p) => acc + (p.size || 0), 0);
-        totalPages += pages.length;
-        totalBytes += pBytes;
-        projMetaMap.set(proj.id, {
-          count: pages.length,
+        chapterMetaMap.set(proj.id, {
+          pagesCount: pages.length,
           bytes: pBytes,
           coverThumb: pages[0]?.thumbDataUrl || null
         });
       }
 
-      document.getElementById('homeStatProjects').textContent = app.projects.length;
-      document.getElementById('homeStatPages').textContent = totalPages;
-      document.getElementById('homeStatSize').textContent = formatBytes(totalBytes);
+      const folderMetaCache = new Map();
+      function computeFolderMeta(folderId) {
+        if (folderMetaCache.has(folderId)) return folderMetaCache.get(folderId);
+        const directChildren = app.projects.filter((p) => (p.parentId || null) === folderId);
+        let chaptersCount = 0;
+        let subFoldersCount = 0;
+        let pagesCount = 0;
+        let bytes = 0;
+        let coverThumb = null;
+
+        for (const ch of directChildren) {
+          if (ch.type === 'folder') {
+            subFoldersCount++;
+            const sub = computeFolderMeta(ch.id);
+            chaptersCount += sub.chaptersCount;
+            pagesCount += sub.pagesCount;
+            bytes += sub.bytes;
+            if (!coverThumb && sub.coverThumb) coverThumb = sub.coverThumb;
+          } else {
+            chaptersCount++;
+            const cm = chapterMetaMap.get(ch.id) || { pagesCount: 0, bytes: 0, coverThumb: null };
+            pagesCount += cm.pagesCount;
+            bytes += cm.bytes;
+            if (!coverThumb && cm.coverThumb) coverThumb = cm.coverThumb;
+          }
+        }
+        const res = { chaptersCount, subFoldersCount, pagesCount, bytes, coverThumb };
+        folderMetaCache.set(folderId, res);
+        return res;
+      }
+
+      const visibleItems = app.projects
+        .filter((p) => (p.parentId || null) === (app.currentFolderId || null))
+        .sort((a, b) => {
+          const aIsFolder = a.type === 'folder' ? 0 : 1;
+          const bIsFolder = b.type === 'folder' ? 0 : 1;
+          if (aIsFolder !== bIsFolder) return aIsFolder - bIsFolder;
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
+
+      let statChapters = 0;
+      let statPages = 0;
+      let statBytes = 0;
+      if (currentFolder) {
+        const fm = computeFolderMeta(currentFolder.id);
+        statChapters = fm.chaptersCount;
+        statPages = fm.pagesCount;
+        statBytes = fm.bytes;
+      } else {
+        for (const proj of app.projects) {
+          if (proj.type === 'folder') continue;
+          statChapters++;
+          const cm = chapterMetaMap.get(proj.id);
+          if (cm) {
+            statPages += cm.pagesCount;
+            statBytes += cm.bytes;
+          }
+        }
+      }
+
+      document.getElementById('homeStatProjectsLabel').textContent = 'چپترها';
+      document.getElementById('homeStatProjects').textContent = statChapters;
+      document.getElementById('homeStatPages').textContent = statPages;
+      document.getElementById('homeStatSize').textContent = formatBytes(statBytes);
 
       const emptyEl = document.getElementById('homeEmptyState');
       const grid = document.getElementById('projectsGrid');
-      emptyEl.classList.toggle('hidden', app.projects.length > 0);
+      emptyEl.classList.toggle('hidden', visibleItems.length > 0);
+      if (currentFolder) {
+        document.getElementById('homeEmptyTitle').textContent = 'این پوشه خالی است';
+        document.getElementById('homeEmptyDesc').textContent = 'چپترهای این مجموعه را وارد کنید.';
+      } else {
+        document.getElementById('homeEmptyTitle').textContent = 'هنوز پروژه‌ای وجود ندارد';
+        document.getElementById('homeEmptyDesc').textContent = 'برای شروع، یک پوشه یا چپتر جدید ایجاد کنید.';
+      }
       grid.innerHTML = '';
 
-      app.projects.forEach((proj) => {
-        const meta = projMetaMap.get(proj.id) || { count: 0, bytes: 0, coverThumb: null };
+      visibleItems.forEach((item) => {
+        const isFolder = item.type === 'folder';
         const card = document.createElement('div');
-        card.className = 'project-card';
-        card.innerHTML = `
-          <div class="project-thumb">
-            ${meta.coverThumb
-              ? `<img src="${meta.coverThumb}" alt="" loading="lazy" />`
-              : `<div class="project-thumb-placeholder">📁 پوشه خالی</div>`
-            }
-            <span class="project-badge">${meta.count} صفحه</span>
-            <span class="project-size-badge">${formatBytes(meta.bytes)}</span>
-          </div>
-          <div class="project-info">
-            <div class="project-name"></div>
-            <div class="project-actions">
-              <button type="button" class="btn-secondary btn-sm btn-proj-rename" title="تغییر نام">✏️</button>
-              <button type="button" class="btn-danger btn-sm btn-proj-del" title="حذف پوشه و آزادسازی حافظه">🗑️ حذف</button>
-            </div>
-          </div>
-        `;
-        card.querySelector('.project-name').textContent = proj.name;
+        card.className = 'project-card' + (isFolder ? ' folder-card' : '');
 
-        card.addEventListener('click', () => openProject(proj.id));
+        if (isFolder) {
+          const fm = computeFolderMeta(item.id);
+          const countLabel = fm.subFoldersCount > 0
+            ? `${fm.chaptersCount} چپتر • ${fm.subFoldersCount} زیرپوشه`
+            : `${fm.chaptersCount} چپتر`;
+          card.innerHTML = `
+            <div class="project-thumb">
+              ${fm.coverThumb
+                ? `<img src="${fm.coverThumb}" alt="" loading="lazy" />`
+                : `<div class="project-thumb-placeholder" style="font-size:38px;">📁</div>`
+              }
+              <span class="folder-ribbon">پوشه</span>
+              <span class="project-badge">${countLabel}</span>
+              <span class="project-size-badge">${formatBytes(fm.bytes)}</span>
+            </div>
+            <div class="project-info">
+              <div class="project-name"></div>
+              <div class="project-actions">
+                <button type="button" class="btn-secondary btn-sm btn-proj-rename" title="تغییر نام">✏️</button>
+                <button type="button" class="btn-secondary btn-sm btn-proj-move" title="انتقال به پوشه دیگر">📁</button>
+                <button type="button" class="btn-danger btn-sm btn-proj-del" title="حذف پوشه">🗑️</button>
+              </div>
+            </div>
+          `;
+          card.querySelector('.project-name').textContent = '📁 ' + item.name;
+          card.addEventListener('click', () => {
+            app.currentFolderId = item.id;
+            renderHomeScreen();
+          });
+          card.querySelector('.btn-proj-del').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const ok = await openDialog({
+              title: 'حذف پوشه',
+              message: `پوشه «${item.name}» همراه با ${fm.chaptersCount} چپتر و ${fm.pagesCount} صفحه (${formatBytes(fm.bytes)}) حذف شود؟`,
+              okText: 'حذف',
+              okDanger: true
+            });
+            if (ok) {
+              await dbDeleteProject(item.id);
+              showToast(`پوشه «${item.name}» حذف شد.`, 'ok');
+              renderHomeScreen();
+            }
+          });
+        } else {
+          const cm = chapterMetaMap.get(item.id) || { pagesCount: 0, bytes: 0, coverThumb: null };
+          card.innerHTML = `
+            <div class="project-thumb">
+              ${cm.coverThumb
+                ? `<img src="${cm.coverThumb}" alt="" loading="lazy" />`
+                : `<div class="project-thumb-placeholder" style="font-size:34px;">📖</div>`
+              }
+              <span class="project-badge">${cm.pagesCount} صفحه</span>
+              <span class="project-size-badge">${formatBytes(cm.bytes)}</span>
+            </div>
+            <div class="project-info">
+              <div class="project-name"></div>
+              <div class="project-actions">
+                <button type="button" class="btn-secondary btn-sm btn-proj-rename" title="تغییر نام">✏️</button>
+                <button type="button" class="btn-secondary btn-sm btn-proj-move" title="انتقال به پوشه مانگا">📁</button>
+                <button type="button" class="btn-danger btn-sm btn-proj-del" title="حذف چپتر و آزادسازی حافظه">🗑️</button>
+              </div>
+            </div>
+          `;
+          card.querySelector('.project-name').textContent = item.name;
+          card.addEventListener('click', () => openProject(item.id));
+          card.querySelector('.btn-proj-del').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const ok = await openDialog({
+              title: 'حذف چپتر',
+              message: `چپتر «${item.name}» با ${cm.pagesCount} صفحه (${formatBytes(cm.bytes)}) حذف شود؟`,
+              okText: 'حذف',
+              okDanger: true
+            });
+            if (ok) {
+              await dbDeleteProject(item.id);
+              showToast(`چپتر «${item.name}» حذف شد.`, 'ok');
+              renderHomeScreen();
+            }
+          });
+        }
+
         card.querySelector('.btn-proj-rename').addEventListener('click', async (e) => {
           e.stopPropagation();
           const newName = await openDialog({
-            title: 'تغییر نام پروژه',
-            message: 'نام جدید این پوشه را بنویس:',
+            title: 'تغییر نام',
+            message: 'نام جدید را وارد کنید:',
             isPrompt: true,
-            defaultValue: proj.name
+            defaultValue: item.name
           });
           if (newName && newName.trim()) {
-            proj.name = newName.trim();
-            await dbPutProject(proj);
+            item.name = newName.trim();
+            await dbPutProject(item);
             renderHomeScreen();
           }
         });
-        card.querySelector('.btn-proj-del').addEventListener('click', async (e) => {
+
+        card.querySelector('.btn-proj-move').addEventListener('click', (e) => {
           e.stopPropagation();
-          const ok = await openDialog({
-            title: 'حذف پروژه و آزادسازی حافظه',
-            message: `پروژه «${proj.name}» با ${meta.count} صفحه (${formatBytes(meta.bytes)}) برای همیشه پاک شود؟`,
-            okText: 'بله، پاک کن',
-            okDanger: true
-          });
-          if (ok) {
-            await dbDeleteProject(proj.id);
-            showToast(`پروژه «${proj.name}» حذف شد.`, 'ok');
-            renderHomeScreen();
-          }
+          openMoveItemModal(item);
         });
+
         grid.appendChild(card);
       });
     }
 
-    async function createProject(name) {
+    async function createMangaFolder(name, parentId = null) {
+      const folder = {
+        id: uid('grp'),
+        type: 'folder',
+        parentId: parentId || null,
+        name: (name || '').trim() || `مانگا ${app.projects.filter(p => p.type === 'folder').length + 1}`,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      await dbPutProject(folder);
+      return folder;
+    }
+
+    async function createProject(name, parentId = undefined) {
+      const targetParent = parentId !== undefined ? parentId : (app.currentFolderId || null);
+      const siblingChapters = app.projects.filter(
+        (p) => p.type !== 'folder' && (p.parentId || null) === targetParent
+      ).length;
       const proj = {
         id: uid('proj'),
-        name: (name || '').trim() || `فصل ${app.projects.length + 1}`,
+        type: 'chapter',
+        parentId: targetParent,
+        name: (name || '').trim() || `چپتر ${siblingChapters + 1}`,
         prefix: '',
         suffix: '',
         padLength: 3,
@@ -2491,7 +2864,7 @@
         return;
       }
       const sorted = naturalSortRecords(files.map((f) => ({ name: f.name, file: f })));
-      setLoading(true, 'در حال ذخیره لایه‌باز صفحات...', `0 از ${sorted.length}`, 5);
+      setLoading(true, 'در حال ذخیره صفحات...', `0 از ${sorted.length}`, 5);
 
       const existingPages = await dbGetPagesByProject(project.id);
       const orderMap = new Map((project.pageOrder || []).map((id, idx) => [id, idx]));
@@ -2536,20 +2909,20 @@
         }
 
         const pct = Math.round(((i + 1) / sorted.length) * 100);
-        setLoading(true, 'در حال ذخیره لایه‌باز صفحات...', `${i + 1} از ${sorted.length}`, pct);
+        setLoading(true, 'در حال ذخیره صفحات...', `${i + 1} از ${sorted.length}`, pct);
         if (i % 4 === 0) await yieldUI();
       }
 
       await dbPutProject(project);
       setLoading(false);
-      showToast(`${sorted.length} صفحه با ترتیب خودکار ذخیره شد.`, 'ok');
+      showToast(`${sorted.length} صفحه وارد شد.`, 'ok');
     }
 
     // ورود یکجای فایل ZIP / CBZ به پروژه
     async function importZipToProject(project, zipFile) {
       if (!zipFile) return;
       if (typeof JSZip === 'undefined') {
-        showToast('ابزار خواندن ZIP بارگذاری نشده (اتصال اینترنت را چک کن).', 'err');
+        showToast('ماژول خواندن فایل فشرده در دسترس نیست.', 'err');
         return;
       }
       try {
@@ -2712,6 +3085,8 @@
 
       const totalBytes = app.activePages.reduce((acc, p) => acc + (p.size || 0), 0);
       document.getElementById('folderTitleDisplay').textContent = proj.name;
+      const parentObj = proj.parentId ? app.projects.find((p) => p.id === proj.parentId) : null;
+      document.getElementById('btnBackToHome').textContent = parentObj ? `← ${parentObj.name}` : '← خانه';
       document.getElementById('folderMetaDisplay').textContent = `${app.activePages.length} صفحه • ${formatBytes(totalBytes)}`;
       updateNamingPanelUI();
 
@@ -2720,7 +3095,7 @@
 
       const selBar = document.getElementById('selectionBar');
       selBar.classList.toggle('hidden', !app.selectMode);
-      document.getElementById('lblSelectedCount').textContent = `${app.selectedPageIds.size} صفحه انتخاب شد`;
+      document.getElementById('lblSelectedCount').textContent = `${app.selectedPageIds.size} انتخاب‌شده`;
 
       const emptyEl = document.getElementById('folderEmptyPages');
       const grid = document.getElementById('pagesGrid');
@@ -2788,7 +3163,7 @@
     // اعمال کد ترجمه و مختصات روی صفحات پوشه فعلی
     async function applyCoordsToActiveProject(rawText) {
       let text = String(rawText || '').trim();
-      if (!text) throw new Error('کادر کد مختصات خالی است.');
+      if (!text) throw new Error('کد مختصات وارد نشده است.');
       text = text.replace(/^```[a-zA-Z]*\s*/i, '').replace(/```$/i, '').trim();
       text = text.replace(/^(const|let|var)\s+[a-zA-Z0-9_$]+\s*=\s*/i, '').trim();
       text = text.replace(/^[a-zA-Z0-9_$.]+\s*=\s*/i, '').trim();
@@ -2798,7 +3173,7 @@
       try { parsed = JSON.parse(text); }
       catch (_) {
         try { parsed = new Function('return (' + text + ');')(); }
-        catch (__) { throw new Error('فرمت کد معتبر نیست! مطمئن شو کامل کپی کرده‌ای.'); }
+        catch (__) { throw new Error('ساختار کد معتبر نیست.'); }
       }
       if (parsed && !Array.isArray(parsed) && typeof parsed === 'object') {
         if (Array.isArray(parsed.pages)) parsed = parsed.pages;
@@ -2850,7 +3225,7 @@
     async function splitPagesToNewProject(pageIdsToMove, suffixLabel) {
       if (!pageIdsToMove || pageIdsToMove.length === 0) return;
       const moveSet = new Set(pageIdsToMove);
-      const newProj = await createProject(`${app.activeProject.name} (${suffixLabel})`);
+      const newProj = await createProject(`${app.activeProject.name} (${suffixLabel})`, app.activeProject.parentId || null);
       const remainingOrder = [];
 
       for (const p of app.activePages) {
@@ -3289,11 +3664,11 @@
       if (!page) return;
 
       const outName = computePageOutputName(app.activeProject, page, app.activePageIdx);
-      document.getElementById('lblBubblesHeader').textContent = `حباب‌های ${outName} (${page.bubbles.length})`;
+      document.getElementById('lblBubblesHeader').textContent = `حباب‌ها (${page.bubbles.length})`;
       container.innerHTML = '';
 
       if (page.bubbles.length === 0) {
-        container.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:11px; padding:12px;">هنوز حبابی روی این صفحه نیست. روی «+ حباب جدید» بزن یا از داخل پوشه کد ترجمه را وارد کن.</div>`;
+        container.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:11px; padding:12px;">حبابی در این صفحه وجود ندارد.</div>`;
         return;
       }
 
@@ -3319,7 +3694,7 @@
         item.className = 'bubble-item' + (b.id === app.selectedBubbleId ? ' selected' : '');
         item.innerHTML = `
           <div class="nudge-bar">
-            <span style="font-size:10px; color:#94a3b8;">🎯 جابه‌جایی دقیق:</span>
+            <span style="font-size:10px; color:#94a3b8;">🎯 موقعیت</span>
             <div style="display:flex; gap:4px;">
               <button type="button" class="nudge-btn btn-mv-r">➡️ راست</button>
               <button type="button" class="nudge-btn btn-mv-u">⬆️ بالا</button>
@@ -3331,19 +3706,19 @@
           <div class="controls-grid">
             <div class="ctrl-card">
               <div class="ctrl-head">
-                <span>اندازه فونت (تا ۲۲۰):</span>
+                <span>اندازه فونت</span>
                 <strong class="val-fs" style="color:#fff;">${b.fontSize}</strong>
               </div>
               <div class="slider-row">
                 <button type="button" class="step-btn btn-fs-m">−</button>
-                <input type="range" class="inp-fs" min="8" max="220" step="2" value="${b.fontSize}" />
+                <input type="range" class="inp-fs" min="8" max="220" step="1" value="${b.fontSize}" />
                 <button type="button" class="step-btn btn-fs-p">+</button>
               </div>
             </div>
 
             <div class="ctrl-card">
               <div class="ctrl-head">
-                <span>شکل پاک‌کن:</span>
+                <span>پاک‌کن</span>
                 <div style="display:flex; gap:3px;">
                   <button type="button" class="pill-toggle btn-dark ${b.dark ? 'active-dark' : ''}">سیاه</button>
                   <button type="button" class="pill-toggle btn-stroke ${b.useStroke ? 'active-amber' : ''}">استروک</button>
@@ -3351,14 +3726,14 @@
               </div>
               <select class="inp-shape" style="padding:4px; font-size:11px;">
                 <option value="ellipse" ${b.shape === 'ellipse' ? 'selected' : ''}>⚪ بیضی</option>
-                <option value="rect" ${b.shape === 'rect' ? 'selected' : ''}>⬜ مستطیل گوشه‌گرد</option>
+                <option value="rect" ${b.shape === 'rect' ? 'selected' : ''}>⬜ مستطیل</option>
               </select>
             </div>
 
             ${b.useStroke ? `
               <div class="ctrl-card" style="grid-column: span 2;">
                 <div class="ctrl-head">
-                  <span style="color:#fde047;">ضخامت استروک (تا ۴۰):</span>
+                  <span style="color:#fde047;">ضخامت استروک</span>
                   <strong class="val-sw" style="color:#fde047;">${Number(b.strokeWidth).toFixed(1)}</strong>
                 </div>
                 <div class="slider-row">
@@ -3370,30 +3745,30 @@
             ` : `
               <div class="ctrl-card">
                 <div class="ctrl-head">
-                  <span>عرض پاک‌کن (تا کل صفحه):</span>
-                  <strong class="val-rx" style="color:#fff;">${Number(b.rx).toFixed(1)}</strong>
+                  <span>عرض پاک‌کن</span>
+                  <strong class="val-rx" style="color:#fff;">${Number.isInteger(Number(b.rx)) ? Number(b.rx) : Number(b.rx).toFixed(1)}</strong>
                 </div>
                 <div class="slider-row">
                   <button type="button" class="step-btn btn-rx-m">−</button>
-                  <input type="range" class="inp-rx" min="0.5" max="100" step="0.5" value="${b.rx}" />
+                  <input type="range" class="inp-rx" min="1" max="100" step="1" value="${b.rx}" />
                   <button type="button" class="step-btn btn-rx-p">+</button>
                 </div>
               </div>
               <div class="ctrl-card">
                 <div class="ctrl-head">
-                  <span>ارتفاع پاک‌کن (تا کل صفحه):</span>
-                  <strong class="val-ry" style="color:#fff;">${Number(b.ry).toFixed(1)}</strong>
+                  <span>ارتفاع پاک‌کن</span>
+                  <strong class="val-ry" style="color:#fff;">${Number.isInteger(Number(b.ry)) ? Number(b.ry) : Number(b.ry).toFixed(1)}</strong>
                 </div>
                 <div class="slider-row">
                   <button type="button" class="step-btn btn-ry-m">−</button>
-                  <input type="range" class="inp-ry" min="0.5" max="100" step="0.5" value="${b.ry}" />
+                  <input type="range" class="inp-ry" min="1" max="100" step="1" value="${b.ry}" />
                   <button type="button" class="step-btn btn-ry-p">+</button>
                 </div>
               </div>
               ${b.shape === 'rect' ? `
                 <div class="ctrl-card" style="grid-column: span 2;">
                   <div class="ctrl-head">
-                    <span>گردی گوشه‌ها:</span>
+                    <span>گردی گوشه</span>
                     <strong class="val-br" style="color:#fff;">${Math.round(b.borderRadius)}%</strong>
                   </div>
                   <div class="slider-row">
@@ -3406,16 +3781,15 @@
             `}
           </div>
 
-          <!-- بخش تاشوی چرخش دو‌بعدی و سه‌بعدی (خارج از دست و پا) -->
           <div class="adv-rot-wrap">
             <button type="button" class="adv-rot-toggle btn-rot-drawer">
-              <span>🔄 چرخش دو‌بعدی و سه‌بعدی ${hasRot ? `(2D: ${b.rot2d}° | 3D: ${b.rot3d}°)` : ''}</span>
+              <span>🔄 چرخش${hasRot ? ` (2D: ${b.rot2d}° | 3D: ${b.rot3d}°)` : ''}</span>
               <span>${rotOpen ? '▲' : '▼'}</span>
             </button>
             <div class="adv-rot-body ${rotOpen ? '' : 'hidden'}">
               <div class="ctrl-card">
                 <div class="ctrl-head">
-                  <span>چرخش دو‌بعدی (0 تا 360°):</span>
+                  <span>چرخش دو‌بعدی</span>
                   <div style="display:flex; align-items:center; gap:5px;">
                     <strong class="val-r2" style="color:#38bdf8;">${b.rot2d}°</strong>
                     <button type="button" class="pill-toggle btn-r2-reset">صفر</button>
@@ -3430,10 +3804,10 @@
 
               <div class="ctrl-card">
                 <div class="ctrl-head">
-                  <span>چرخش سه‌بعدی پرسپکتیو (0 تا 360°):</span>
+                  <span>چرخش سه‌بعدی</span>
                   <div style="display:flex; align-items:center; gap:4px;">
                     <strong class="val-r3" style="color:#c084fc;">${b.rot3d}°</strong>
-                    <button type="button" class="pill-toggle btn-r3-axis" title="تغییر محور چرخش سه‌بعدی">${b.rot3dAxis === 'x' ? 'محور افقی' : 'محور عمودی'}</button>
+                    <button type="button" class="pill-toggle btn-r3-axis" title="تغییر محور">${b.rot3dAxis === 'x' ? 'محور افقی' : 'محور عمودی'}</button>
                     <button type="button" class="pill-toggle btn-r3-reset">صفر</button>
                   </div>
                 </div>
@@ -3448,26 +3822,21 @@
 
           <div style="margin-top:8px; padding-top:6px; border-top:1px dashed #334155;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:5px; font-size:11px; margin-bottom:4px;">
-              <span style="font-weight:800; color:#a5b4fc;">${b.id === app.selectedBubbleId ? '📌 فعال — ' : ''}حباب #${origIdx + 1}</span>
-              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-                <label style="color:#fde047; display:flex; align-items:center; gap:2px; cursor:pointer;">
-                  <input type="checkbox" class="inp-sfx" ${b.isSfx && !b.customFont ? 'checked' : ''} />
-                  <span>لامیا</span>
-                </label>
-                <div class="abcd-box">
-                  ${['a','b','c','d'].map(slot => `
-                    <label>
-                      <input type="checkbox" class="inp-cf" data-slot="${slot}" ${b.customFont === slot ? 'checked' : ''} />
-                      <span>${slot}</span>
-                    </label>
-                  `).join('')}
-                </div>
+              <span style="font-weight:800; color:#a5b4fc;">${b.id === app.selectedBubbleId ? '📌 ' : ''}حباب #${origIdx + 1}</span>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                 <label style="color:#38bdf8; display:flex; align-items:center; gap:2px; cursor:pointer;">
                   <input type="checkbox" class="inp-vert" ${b.vertical ? 'checked' : ''} />
                   <span>عمودی</span>
                 </label>
                 <button type="button" class="btn-danger btn-sm btn-del-b" style="padding:2px 6px; font-size:10px;">حذف</button>
               </div>
+            </div>
+            <div class="roman-fonts-grid" title="انتخاب فونت">
+              ${ROMAN_SLOTS.map(slot => {
+                const activeSlot = (normalizeCustomFontSlot(b.customFont) || 'I') === slot;
+                const isLoaded = app.loadedFonts.has('CustomFont_' + slot);
+                return `<button type="button" class="roman-font-btn btn-cf${isLoaded ? ' loaded' : ''}${activeSlot ? ' active' : ''}" data-slot="${slot}">${slot}</button>`;
+              }).join('')}
             </div>
             <textarea class="inp-ta" rows="2" style="width:100%;"></textarea>
           </div>
@@ -3510,8 +3879,8 @@
           drawTypesetCanvas(true);
         };
         inpFs.addEventListener('input', (e) => setFs(Number(e.target.value)));
-        item.querySelector('.btn-fs-m').addEventListener('click', () => setFs(b.fontSize - 2));
-        item.querySelector('.btn-fs-p').addEventListener('click', () => setFs(b.fontSize + 2));
+        item.querySelector('.btn-fs-m').addEventListener('click', () => setFs(b.fontSize - 1));
+        item.querySelector('.btn-fs-p').addEventListener('click', () => setFs(b.fontSize + 1));
 
         item.querySelector('.btn-dark').addEventListener('click', () => {
           b.dark = !b.dark;
@@ -3551,28 +3920,28 @@
           const inpRx = item.querySelector('.inp-rx');
           const valRx = item.querySelector('.val-rx');
           const setRx = (v) => {
-            b.rx = Math.max(0.5, Math.min(100, Math.round(v * 10) / 10));
+            b.rx = Math.max(1, Math.min(100, Math.round(v * 10) / 10));
             inpRx.value = b.rx;
-            valRx.textContent = b.rx.toFixed(1);
+            valRx.textContent = Number.isInteger(b.rx) ? b.rx : b.rx.toFixed(1);
             scheduleSaveActivePage();
             drawTypesetCanvas(true);
           };
           inpRx.addEventListener('input', (e) => setRx(Number(e.target.value)));
-          item.querySelector('.btn-rx-m').addEventListener('click', () => setRx(b.rx - 0.5));
-          item.querySelector('.btn-rx-p').addEventListener('click', () => setRx(b.rx + 0.5));
+          item.querySelector('.btn-rx-m').addEventListener('click', () => setRx(Math.round(b.rx) - 1));
+          item.querySelector('.btn-rx-p').addEventListener('click', () => setRx(Math.round(b.rx) + 1));
 
           const inpRy = item.querySelector('.inp-ry');
           const valRy = item.querySelector('.val-ry');
           const setRy = (v) => {
-            b.ry = Math.max(0.5, Math.min(100, Math.round(v * 10) / 10));
+            b.ry = Math.max(1, Math.min(100, Math.round(v * 10) / 10));
             inpRy.value = b.ry;
-            valRy.textContent = b.ry.toFixed(1);
+            valRy.textContent = Number.isInteger(b.ry) ? b.ry : b.ry.toFixed(1);
             scheduleSaveActivePage();
             drawTypesetCanvas(true);
           };
           inpRy.addEventListener('input', (e) => setRy(Number(e.target.value)));
-          item.querySelector('.btn-ry-m').addEventListener('click', () => setRy(b.ry - 0.5));
-          item.querySelector('.btn-ry-p').addEventListener('click', () => setRy(b.ry + 0.5));
+          item.querySelector('.btn-ry-m').addEventListener('click', () => setRy(Math.round(b.ry) - 1));
+          item.querySelector('.btn-ry-p').addEventListener('click', () => setRy(Math.round(b.ry) + 1));
 
           if (b.shape === 'rect') {
             const inpBr = item.querySelector('.inp-br');
@@ -3631,19 +4000,10 @@
           drawTypesetCanvas(true);
         });
 
-        item.querySelector('.inp-sfx').addEventListener('change', (e) => {
-          b.isSfx = e.target.checked;
-          if (b.isSfx) { b.customFont = null; b.vertical = true; }
-          scheduleSaveActivePage();
-          renderTypesetBubblesList();
-          drawTypesetCanvas(true);
-        });
-
-        item.querySelectorAll('.inp-cf').forEach((chk) => {
-          chk.addEventListener('change', (e) => {
-            const slot = e.target.dataset.slot;
-            if (e.target.checked) { b.customFont = slot; b.isSfx = false; }
-            else if (b.customFont === slot) b.customFont = null;
+        item.querySelectorAll('.btn-cf').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            b.customFont = btn.dataset.slot;
+            b.isSfx = false;
             scheduleSaveActivePage();
             renderTypesetBubblesList();
             drawTypesetCanvas(true);
@@ -3898,7 +4258,7 @@
         return;
       }
       document.getElementById('lblExpTitle').textContent = `📥 خروجی «${app.activeProject.name}»`;
-      document.getElementById('lblExpStats').textContent = `${app.activePages.length} صفحه آماده ذخیره`;
+      document.getElementById('lblExpStats').textContent = `${app.activePages.length} صفحه`;
       document.getElementById('inpExpFilename').value = sanitizePart(app.activeProject.name) || 'manga';
       document.getElementById('inpExpRangeStart').value = 1;
       document.getElementById('inpExpRangeStart').max = app.activePages.length;
@@ -3947,11 +4307,11 @@
         return;
       }
       if ((format === 'cbz' || format === 'zip') && typeof JSZip === 'undefined') {
-        showToast('ابزار ساخت ZIP بارگذاری نشده (اتصال اینترنت را بررسی کن).', 'err');
+        showToast('ماژول ساخت فایل فشرده در دسترس نیست.', 'err');
         return;
       }
       if (format === 'pdf' && typeof PDFLib === 'undefined') {
-        showToast('ابزار ساخت PDF بارگذاری نشده (اتصال اینترنت را بررسی کن).', 'err');
+        showToast('ماژول ساخت PDF در دسترس نیست.', 'err');
         return;
       }
 
@@ -4070,7 +4430,7 @@
           document.getElementById(btn.dataset.closeModal).classList.add('hidden');
         });
       });
-      ['modalNewProject', 'modalPageAction', 'modalFonts'].forEach((id) => {
+      ['modalNewProject', 'modalPageAction', 'modalFonts', 'modalMoveItem'].forEach((id) => {
         const el = document.getElementById(id);
         el.addEventListener('click', (e) => { if (e.target === el) el.classList.add('hidden'); });
       });
@@ -4092,9 +4452,59 @@
         });
       });
 
-      // ساخت پروژه جدید از صفحه خانه
+      // بازگشت از پوشه مانگا به سطح بالاتر
+      document.getElementById('btnHomeBack').addEventListener('click', () => {
+        const cur = app.projects.find((p) => p.id === app.currentFolderId);
+        app.currentFolderId = cur ? (cur.parentId || null) : null;
+        renderHomeScreen();
+      });
+
+      // تغییر نام پوشه مانگای فعلی با کلیک روی عنوانش
+      document.getElementById('homeHeaderTitle').addEventListener('click', async () => {
+        if (!app.currentFolderId) return;
+        const cur = app.projects.find((p) => p.id === app.currentFolderId);
+        if (!cur) return;
+        const newName = await openDialog({
+          title: 'تغییر نام پوشه',
+          message: 'نام جدید را وارد کنید:',
+          isPrompt: true,
+          defaultValue: cur.name
+        });
+        if (newName && newName.trim()) {
+          cur.name = newName.trim();
+          await dbPutProject(cur);
+          renderHomeScreen();
+        }
+      });
+
+      // ساخت پوشه مانگای جدید
+      const handleCreateMangaFolder = async () => {
+        const fname = await openDialog({
+          title: 'پوشه جدید',
+          message: 'نام پوشه را وارد کنید:',
+          isPrompt: true,
+          defaultValue: ''
+        });
+        if (!fname || !fname.trim()) return;
+        const folder = await createMangaFolder(fname.trim(), app.currentFolderId);
+        app.currentFolderId = folder.id;
+        showToast(`پوشه «${folder.name}» ساخته شد.`, 'ok');
+        renderHomeScreen();
+      };
+      document.getElementById('btnNewMangaFolder').addEventListener('click', handleCreateMangaFolder);
+      document.getElementById('btnEmptyNewFolder').addEventListener('click', handleCreateMangaFolder);
+
+      // ساخت چپتر جدید (در سطح فعلی: خانه یا داخل پوشه مانگا)
       document.getElementById('btnNewProjectModal').addEventListener('click', () => {
         document.getElementById('inpNewProjectName').value = '';
+        const hintEl = document.getElementById('lblNewProjParentHint');
+        const curFolder = app.currentFolderId ? app.projects.find((p) => p.id === app.currentFolderId) : null;
+        if (curFolder) {
+          hintEl.textContent = `📁 مقصد: ${curFolder.name}`;
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.classList.add('hidden');
+        }
         document.getElementById('modalNewProject').classList.remove('hidden');
       });
       document.getElementById('btnEmptyNewImages').addEventListener('click', () => {
@@ -4145,12 +4555,15 @@
       });
 
       // داخل پوشه
-      document.getElementById('btnBackToHome').addEventListener('click', () => renderHomeScreen());
+      document.getElementById('btnBackToHome').addEventListener('click', () => {
+        app.currentFolderId = app.activeProject ? (app.activeProject.parentId || null) : null;
+        renderHomeScreen();
+      });
       document.getElementById('folderTitleDisplay').addEventListener('click', async () => {
         if (!app.activeProject) return;
         const newName = await openDialog({
-          title: 'تغییر نام پوشه',
-          message: 'نام جدید پوشه را بنویس:',
+          title: 'تغییر نام چپتر',
+          message: 'نام جدید را وارد کنید:',
           isPrompt: true,
           defaultValue: app.activeProject.name
         });
@@ -4215,9 +4628,9 @@
       });
       document.getElementById('btnClearProjectBubbles').addEventListener('click', async () => {
         const ok = await openDialog({
-          title: 'پاک کردن همه حباب‌ها',
-          message: 'همه حباب‌ها و متن‌های این پوشه پاک شوند؟ (عکس‌ها و خطوط قلم دست‌نخورده می‌مانند)',
-          okText: 'بله، پاک کن',
+          title: 'حذف حباب‌ها',
+          message: 'تمامی حباب‌ها و متن‌های این چپتر حذف شوند؟',
+          okText: 'حذف',
           okDanger: true
         });
         if (!ok) return;
@@ -4273,19 +4686,19 @@
         renderFolderScreen();
       });
       document.getElementById('btnExportSelectedPages').addEventListener('click', () => {
-        if (app.selectedPageIds.size === 0) return showToast('ابتدا چند صفحه را انتخاب کن.', 'warn');
+        if (app.selectedPageIds.size === 0) return showToast('ابتدا صفحات را انتخاب کنید.', 'warn');
         openExportModal('selected');
       });
       document.getElementById('btnSplitSelectedToNew').addEventListener('click', async () => {
-        if (app.selectedPageIds.size === 0) return showToast('ابتدا چند صفحه را انتخاب کن.', 'warn');
+        if (app.selectedPageIds.size === 0) return showToast('ابتدا صفحات را انتخاب کنید.', 'warn');
         await splitPagesToNewProject(Array.from(app.selectedPageIds), 'بخش جداشده');
       });
       document.getElementById('btnDeleteSelectedPages').addEventListener('click', async () => {
         if (app.selectedPageIds.size === 0) return;
         const ok = await openDialog({
-          title: 'حذف صفحات انتخابی',
-          message: `${app.selectedPageIds.size} صفحه انتخاب‌شده برای همیشه حذف شوند؟`,
-          okText: 'بله، حذف کن',
+          title: 'حذف صفحات',
+          message: `${app.selectedPageIds.size} صفحه انتخاب‌شده حذف شوند؟`,
+          okText: 'حذف',
           okDanger: true
         });
         if (!ok) return;
@@ -4377,8 +4790,8 @@
         document.getElementById('modalPageAction').classList.add('hidden');
         const ok = await openDialog({
           title: 'حذف صفحه',
-          message: `صفحه شماره ${app.activePageIdx + 1} از پوشه حذف شود؟`,
-          okText: 'بله، حذف کن',
+          message: `صفحه شماره ${app.activePageIdx + 1} حذف شود؟`,
+          okText: 'حذف',
           okDanger: true
         });
         if (!ok) return;
@@ -4416,7 +4829,7 @@
 
       const rngBrush = document.getElementById('rngBrushSize');
       const setBrushSize = (val, previewMode = 'none') => {
-        app.cleanSize = Math.max(2, Math.min(250, Math.round(val)));
+        app.cleanSize = Math.max(1, Math.min(250, Math.round(val)));
         rngBrush.value = app.cleanSize;
         document.getElementById('lblBrushSize').textContent = app.cleanSize;
         if (previewMode === 'hold') showBrushSizePreview(0);
@@ -4429,8 +4842,8 @@
       rngBrush.addEventListener('pointerup', () => hideBrushSizePreview(350));
       rngBrush.addEventListener('touchend', () => hideBrushSizePreview(350));
       rngBrush.addEventListener('pointercancel', () => hideBrushSizePreview(200));
-      document.getElementById('btnBrushMinus').addEventListener('click', () => setBrushSize(app.cleanSize - 4, 'pulse'));
-      document.getElementById('btnBrushPlus').addEventListener('click', () => setBrushSize(app.cleanSize + 4, 'pulse'));
+      document.getElementById('btnBrushMinus').addEventListener('click', () => setBrushSize(app.cleanSize - 1, 'pulse'));
+      document.getElementById('btnBrushPlus').addEventListener('click', () => setBrushSize(app.cleanSize + 1, 'pulse'));
 
       document.getElementById('btnCleanUndo').addEventListener('click', async () => {
         const page = app.activePages[app.activePageIdx];
@@ -4450,9 +4863,9 @@
         const page = app.activePages[app.activePageIdx];
         if (!page || !page.strokes || page.strokes.length === 0) return;
         const ok = await openDialog({
-          title: 'پاک کردن خطوط این صفحه',
-          message: 'همه خطوط قلمِ کشیده‌شده روی این صفحه پاک شوند؟',
-          okText: 'پاک کن',
+          title: 'حذف خطوط',
+          message: 'تمامی خطوط این صفحه پاک شوند؟',
+          okText: 'حذف',
           okDanger: true
         });
         if (!ok) return;
@@ -4484,8 +4897,8 @@
         renderTypesetBubblesList();
         drawTypesetCanvas(true);
       };
-      document.getElementById('btnPageFontMinus').addEventListener('click', () => shiftAllFonts(-2));
-      document.getElementById('btnPageFontPlus').addEventListener('click', () => shiftAllFonts(2));
+      document.getElementById('btnPageFontMinus').addEventListener('click', () => shiftAllFonts(-1));
+      document.getElementById('btnPageFontPlus').addEventListener('click', () => shiftAllFonts(1));
       document.getElementById('rngPageFont').addEventListener('input', (e) => {
         const page = app.activePages[app.activePageIdx];
         if (!page || !page.bubbles.length) return;
@@ -4508,7 +4921,7 @@
       // کنترل‌های مودال خروجی
       document.getElementById('btnOpenFolderExport').addEventListener('click', () => openExportModal('all'));
       document.getElementById('btnCloseExportModal').addEventListener('click', () => {
-        if (app.exporting) return showToast('ابتدا عملیات در حال اجرا را لغو کن.', 'warn');
+        if (app.exporting) return showToast('ابتدا عملیات در حال اجرا را لغو کنید.', 'warn');
         document.getElementById('modalExport').classList.add('hidden');
       });
       document.querySelectorAll('input[name="expScope"]').forEach((r) => {
@@ -4592,21 +5005,21 @@
       // ۳. بستن مودال خروجی
       if (!document.getElementById('modalExport').classList.contains('hidden')) {
         if (app.exporting) {
-          showToast('ابتدا دکمه لغو را بزن یا صبر کن ذخیره تمام شود.', 'warn');
+          showToast('ابتدا عملیات را لغو کنید یا منتظر اتمام آن بمانید.', 'warn');
         } else {
           document.getElementById('modalExport').classList.add('hidden');
         }
         return;
       }
       // ۴. بستن سایر مودال‌ها
-      for (const mId of ['modalFonts', 'modalPageAction', 'modalNewProject']) {
+      for (const mId of ['modalMoveItem', 'modalFonts', 'modalPageAction', 'modalNewProject']) {
         const el = document.getElementById(mId);
         if (el && !el.classList.contains('hidden')) {
           el.classList.add('hidden');
           return;
         }
       }
-      // ۵. بازگشت از صفحه ویرایش تصویر یا تایپ‌ستر به پوشه
+      // ۵. بازگشت از صفحه ویرایش تصویر یا تایپ‌ستر به چپتر
       if (!document.getElementById('screenCleanEditor').classList.contains('hidden')) {
         hideBrushCursorRing();
         hideBrushSizePreview(0);
@@ -4617,7 +5030,7 @@
         renderFolderScreen();
         return;
       }
-      // ۶. بازگشت از داخل پوشه به صفحه خانه
+      // ۶. بازگشت از داخل چپتر به پوشه مانگا (یا خانه)
       if (!document.getElementById('screenFolder').classList.contains('hidden')) {
         if (app.selectMode) {
           app.selectMode = false;
@@ -4625,6 +5038,14 @@
           renderFolderScreen();
           return;
         }
+        app.currentFolderId = app.activeProject ? (app.activeProject.parentId || null) : null;
+        renderHomeScreen();
+        return;
+      }
+      // ۶.۵ بازگشت از داخل پوشه مانگا به سطح بالاتر (یا خانه)
+      if (app.currentFolderId) {
+        const cur = app.projects.find((p) => p.id === app.currentFolderId);
+        app.currentFolderId = cur ? (cur.parentId || null) : null;
         renderHomeScreen();
         return;
       }
@@ -4636,7 +5057,7 @@
         }
       } else {
         lastBackPressTs = now;
-        showToast('برای خروج از برنامه، یک بار دیگر دکمه بازگشت را بزن.', 'info');
+        showToast('برای خروج، دوباره دکمه بازگشت را بزنید.', 'info');
       }
     };
 
