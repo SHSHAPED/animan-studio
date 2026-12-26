@@ -1,4 +1,4 @@
-name: Build SHset Android APK
+name: Build SHset 2 Android APK
 
 on:
   push:
@@ -43,8 +43,8 @@ jobs:
         run: |
           cat << 'EOF' > package.json
           {
-            "name": "shset",
-            "version": "1.0.0",
+            "name": "shset2",
+            "version": "2.0.0",
             "dependencies": {
               "@capacitor/core": "^6.1.0",
               "@capacitor/android": "^6.1.0"
@@ -57,8 +57,8 @@ jobs:
 
           cat << 'EOF' > capacitor.config.json
           {
-            "appId": "com.shshaped.shset",
-            "appName": "SHset",
+            "appId": "com.shshaped.shset2",
+            "appName": "SHset 2",
             "webDir": "www",
             "android": {
               "backgroundColor": "#070a12"
@@ -159,8 +159,9 @@ jobs:
 
       - name: Inject native Android bridge
         run: |
-          cat << 'EOF' > android/app/src/main/java/com/shshaped/shset/MainActivity.java
-          package com.shshaped.shset;
+          mkdir -p android/app/src/main/java/com/shshaped/shset2
+          cat << 'EOF' > android/app/src/main/java/com/shshaped/shset2/MainActivity.java
+          package com.shshaped.shset2;
 
           import android.content.ContentResolver;
           import android.content.ContentValues;
@@ -334,10 +335,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../SHset.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../SHset2.apk
 
-      - name: Upload SHset APK
+      - name: Upload SHset 2 APK
         uses: actions/upload-artifact@v4
         with:
-          name: SHset-Android-APK
-          path: SHset.apk
+          name: SHset2-Android-APK
+          path: SHset2.apk
